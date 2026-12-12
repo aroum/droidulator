@@ -24,25 +24,34 @@ class PlotStateStorage(context: Context) {
 
     fun save(lines: Array<NativePlotLine>, limits: DoubleArray) {
         writer.execute {
-            var stream: java.io.FileOutputStream? = null
-            try {
-                require(lines.size <= 4 && limits.size == 7)
-                stream = file.startWrite()
-                val out = DataOutputStream(BufferedOutputStream(stream))
-                out.writeInt(MAGIC); out.writeInt(VERSION); out.writeInt(lines.size)
-                for (line in lines) {
-                    require(line.x.size == line.y.size && line.x.size <= MAX_POINTS && line.linestyle.length <= 32)
-                    out.writeInt(line.x.size); out.writeInt(line.color); out.writeUTF(line.linestyle)
-                    for (v in line.x) out.writeDouble(v)
-                    for (v in line.y) out.writeDouble(v)
-                }
-                for (limit in limits) out.writeDouble(limit)
-                out.flush()
-                file.finishWrite(stream)
-            } catch (error: Exception) {
-                if (stream != null) file.failWrite(stream)
-                Log.e("Droidulator", "Unable to save plot", error)
+            try { write(lines, limits) }
+            catch (error: Exception) { Log.e("Droidulator", "Unable to save plot", error) }
+        }
+    }
+
+    internal fun saveAndWait(lines: Array<NativePlotLine>, limits: DoubleArray) {
+        writer.submit { write(lines, limits) }.get()
+    }
+
+    private fun write(lines: Array<NativePlotLine>, limits: DoubleArray) {
+        var stream: java.io.FileOutputStream? = null
+        try {
+            require(lines.size <= 4 && limits.size == 7)
+            stream = file.startWrite()
+            val out = DataOutputStream(BufferedOutputStream(stream))
+            out.writeInt(MAGIC); out.writeInt(VERSION); out.writeInt(lines.size)
+            for (line in lines) {
+                require(line.x.size == line.y.size && line.x.size <= MAX_POINTS && line.linestyle.length <= 32)
+                out.writeInt(line.x.size); out.writeInt(line.color); out.writeUTF(line.linestyle)
+                for (v in line.x) out.writeDouble(v)
+                for (v in line.y) out.writeDouble(v)
             }
+            for (limit in limits) out.writeDouble(limit)
+            out.flush()
+            file.finishWrite(stream)
+        } catch (error: Exception) {
+            if (stream != null) file.failWrite(stream)
+            throw error
         }
     }
 

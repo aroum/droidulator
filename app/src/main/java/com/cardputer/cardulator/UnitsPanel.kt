@@ -1,7 +1,6 @@
 package com.cardputer.cardulator
 
 import android.content.Context
-import android.graphics.Typeface
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -23,7 +22,7 @@ internal class UnitsPanel(
         container.addView(TextView(context).apply {
             text = context.getString(R.string.units_search_hint)
             setTextColor(ThemePalette.fgDim)
-            typeface = Typeface.MONOSPACE
+            typeface = AppFonts.regular
             setPadding(dp(8), dp(8), dp(8), dp(8))
         })
         for (entry in reference.search(query)) {

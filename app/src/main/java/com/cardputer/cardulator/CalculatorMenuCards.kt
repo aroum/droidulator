@@ -38,7 +38,7 @@ internal class CalculatorMenuCards(private val context: Context) {
             text = value
             textSize = size
             setTextColor(color)
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = AppFonts.regular
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
         }

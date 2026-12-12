@@ -30,6 +30,15 @@ class CardulatorEngine : AutoCloseable {
 
     private var initialized = false
 
+    /** Keep controller references stable while committing a fully validated imported session. */
+    @Synchronized
+    internal fun swapState(prepared: CardulatorEngine) {
+        check(nativeHandle != 0L && prepared.nativeHandle != 0L && prepared !== this)
+        val previous = nativeHandle
+        nativeHandle = prepared.nativeHandle
+        prepared.nativeHandle = previous
+    }
+
     @Synchronized
     fun initializeOnce(): Boolean {
         if (initialized) return false
@@ -64,6 +73,7 @@ class CardulatorEngine : AutoCloseable {
     external fun nativeRestoreScriptFunction(fields: Array<String>)
     external fun nativeRestoreScalar(name: String, value: Double, isConstant: Boolean)
     external fun nativeRestoreArray(name: String, values: DoubleArray)
+    external fun nativeRestoreHistory(firstNumber: Long, values: DoubleArray)
     external fun nativeClearHistory()
     external fun nativeValues(constants: Boolean): Array<NativeValue>
     external fun nativeFormulas(): Array<NativeFormula>

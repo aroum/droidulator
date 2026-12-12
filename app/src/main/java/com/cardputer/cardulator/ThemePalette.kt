@@ -6,13 +6,6 @@ import org.json.JSONObject
 
 /** Resolves Droidulator's UI colors from a light or dark ANSI palette. */
 object ThemePalette {
-    private val ansiNames = listOf(
-        "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
-        "bright_black", "bright_red", "bright_green", "bright_yellow",
-        "bright_blue", "bright_magenta", "bright_cyan", "bright_white"
-    )
-    private val hexColor = Regex("#[0-9a-fA-F]{6}")
-
     // Gruvbox's terminal_color_0 through terminal_color_15, with medium contrast.
     private val builtInDark = Palette(intArrayOf(
         0x282828, 0xcc241d, 0x98971a, 0xd79921, 0x458588, 0xb16286, 0x689d6a, 0xa89984,
@@ -30,34 +23,10 @@ object ThemePalette {
     private val active: Palette
         get() = if (isDark) customDark ?: builtInDark else customLight ?: builtInLight
 
-    fun loadCustomThemeJson(jsonString: String): Boolean {
-        val (dark, light) = runCatching {
-            val root = JSONObject(jsonString)
-            val dark = parseMode(root, "dark")
-            val light = parseMode(root, "light")
-            require(dark != null || light != null)
-            dark to light
-        }.getOrElse { return false }
-        customDark = dark
-        customLight = light
-        return true
-    }
-
-    private fun parseMode(root: JSONObject, mode: String): Palette? {
-        if (!root.has(mode)) return null
-        val colors = root.getJSONObject(mode)
-        require(colors.length() == ansiNames.size)
-        val rgb = ansiNames.map { name ->
-            val color = colors.get(name)
-            require(color is String && hexColor.matches(color))
-            color.substring(1).toInt(16)
-        }.toIntArray()
-        return Palette(rgb, dark = mode == "dark")
-    }
-
-    fun resetToBuiltIn() {
-        customDark = null
-        customLight = null
+    internal fun applyCustomTheme(entry: ThemeLibrary.Entry?) {
+        val root = entry?.let { JSONObject(it.json) }
+        customDark = root?.let { ThemeLibrary.readColors(it, "dark") }?.let { Palette(it, dark = true) }
+        customLight = root?.let { ThemeLibrary.readColors(it, "light") }?.let { Palette(it, dark = false) }
     }
 
     val bg get() = active.background

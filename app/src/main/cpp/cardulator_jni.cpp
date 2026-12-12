@@ -7,6 +7,7 @@
 #include <iomanip>
 #include <new>
 #include <exception>
+#include <limits>
 #include <mutex>
 #include <android/log.h>
 
@@ -1173,6 +1174,30 @@ Java_com_cardputer_cardulator_CardulatorEngine_nativeRestoreScalar(JNIEnv *env, 
     throwJavaException(env, "java/lang/OutOfMemoryError", "Native engine ran out of memory");
 } catch (...) {
     throwJavaException(env, "java/lang/RuntimeException", "Invalid saved variable");
+}
+
+JNIEXPORT void JNICALL
+Java_com_cardputer_cardulator_CardulatorEngine_nativeRestoreHistory(JNIEnv *env, jobject thiz, jlong first, jdoubleArray values) try {
+    JniSessionScope session(*jniSession(env, thiz));
+    if (!values || first < 1) {
+        throwJavaException(env, "java/lang/IllegalArgumentException", "Invalid history"); return;
+    }
+    const jsize count = env->GetArrayLength(values);
+    if (count > static_cast<jsize>(MAX_HISTORY_VALUES) ||
+        first > std::numeric_limits<jlong>::max() - count ||
+        static_cast<uint64_t>(first) > static_cast<uint64_t>(std::numeric_limits<size_t>::max()) - static_cast<size_t>(count)) {
+        throwJavaException(env, "java/lang/IllegalArgumentException", "Invalid history size"); return;
+    }
+    std::vector<double> restored(static_cast<size_t>(count));
+    if (count) env->GetDoubleArrayRegion(values, 0, count, restored.data());
+    if (env->ExceptionCheck()) return;
+    engineState().history = std::move(restored);
+    engineState().history_first_number = static_cast<size_t>(first);
+    resetTabState();
+} catch (const std::bad_alloc&) {
+    throwJavaException(env, "java/lang/OutOfMemoryError", "Unable to restore history");
+} catch (...) {
+    throwJavaException(env, "java/lang/IllegalArgumentException", "Invalid history");
 }
 
 JNIEXPORT void JNICALL

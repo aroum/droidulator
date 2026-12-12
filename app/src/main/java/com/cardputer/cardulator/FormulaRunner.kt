@@ -48,7 +48,7 @@ internal class FormulaRunner(
             text = activity.getString(R.string.ui_text_012)
             setTextColor(fgDim)
             textSize = 12f
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = AppFonts.regular
             setPadding(0, dp(8), 0, dp(4))
         }
 
@@ -56,7 +56,7 @@ internal class FormulaRunner(
             text = activity.getString(R.string.ui_text_013)
             setTextColor(fgColor)
             textSize = 15f
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = AppFonts.regular
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setPadding(dp(20), dp(14), dp(20), dp(14))
             val bgDrawable = GradientDrawable().apply {
@@ -130,7 +130,7 @@ internal class FormulaRunner(
             text = activity.getString(R.string.ui_text_014)
             setTextColor(ThemePalette.textOn(ThemePalette.aqua))
             backgroundTintList = ColorStateList.valueOf(ThemePalette.aqua)
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = AppFonts.regular
             textSize = 13f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -144,7 +144,7 @@ internal class FormulaRunner(
             text = activity.getString(R.string.ui_text_015)
             setTextColor(fgColor)
             setBackgroundColor(Color.TRANSPARENT)
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = AppFonts.regular
             textSize = 13f
             setOnClickListener { formulaDialog?.dismiss() }
         }

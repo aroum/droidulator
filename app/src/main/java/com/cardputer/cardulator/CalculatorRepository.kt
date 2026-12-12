@@ -2,7 +2,7 @@ package com.cardputer.cardulator
 
 import android.content.Context
 
-internal class CalculatorRepository(context: Context, private val session: CalculatorSession) {
+internal class CalculatorRepository(private val context: Context, private val session: CalculatorSession) {
     private val storage = UserDataStorage(context)
     private val plotStorage = PlotStateStorage(context)
 
@@ -10,42 +10,22 @@ internal class CalculatorRepository(context: Context, private val session: Calcu
     fun restorePlot() = plotStorage.restore(session.engine)
     private val userScripts get() = session.userScripts
 
-    fun save(scripts: List<Pair<String, String>>) {
+    fun save(
+        scripts: List<Pair<String, String>>, pending: ReplDisplayItem? = null,
+        command: String? = null, scriptName: String? = null
+    ) {
         try {
             if (session.storageLoadFailed) return
-            val json = org.json.JSONObject()
-
-            val variables = session.engine.nativeValues(false)
-                .filterNot { it.name.matches(Regex("e[0-9]+")) }
-                .map { "${it.name} = ${it.expressionValue()}" }
-            json.put("variables", org.json.JSONArray(variables))
-            json.put("formulas", org.json.JSONArray(session.engine.nativeFormulas().map { it.expression }))
-            val constants = session.engine.nativeValues(true)
-                .filterNot { it.name == "pi" || it.name == "e" }
-                .map { "${it.name} = ${it.expressionValue()}" }
-            json.put("constants", org.json.JSONArray(constants))
-
-            val functionsArray = org.json.JSONArray()
-            for (function in session.engine.nativeGetScriptFunctions()) {
-                val fields = org.json.JSONArray()
-                function.forEach { fields.put(it) }
-                functionsArray.put(fields)
-            }
-            json.put("scriptFunctions", functionsArray)
-
-            // Save scripts
-            val scriptsArray = org.json.JSONArray()
-            for (s in scripts) {
-                val scriptObj = org.json.JSONObject()
-                scriptObj.put("name", s.first)
-                scriptObj.put("code", s.second)
-                scriptsArray.put(scriptObj)
-            }
-            json.put("scripts", scriptsArray)
-
-            storage.write(json.toString())
-        } catch (e: Exception) {
-            e.printStackTrace()
+            val commands = session.replHistory.toMutableList()
+            if (command != null && commands.lastOrNull() != command) commands.add(command)
+            val display = session.replDisplayItems.toMutableList()
+            if (pending != null) display.add(if (scriptName != null && !pending.isError)
+                ReplDisplayItem("", context.getString(R.string.script_output_entry, scriptName, pending.rawOutput),
+                    false, isRawText = true) else pending)
+            storage.write(CalculatorStateCodec.encode(CalculatorStateCodec.capture(
+                session.engine, scripts, commands, display, session.inputDraft)).toString())
+        } catch (error: Exception) {
+            android.util.Log.e("Droidulator", "Unable to save session", error)
         }
     }
 
@@ -74,6 +54,15 @@ internal class CalculatorRepository(context: Context, private val session: Calcu
         try {
             val contents = storage.read() ?: return
             val json = org.json.JSONObject(contents)
+            if (json.has("stateVersion")) {
+                val state = CalculatorStateCodec.decode(json)
+                if (restoreEngine) CalculatorStateCodec.install(session.engine, state)
+                userScripts.clear(); userScripts.addAll(state.scripts)
+                session.replHistory.clear(); session.replHistory.addAll(state.commands)
+                session.replDisplayItems.clear(); session.replDisplayItems.addAll(state.display)
+                session.inputDraft = state.inputDraft
+                return
+            }
 
             val functions = json.optJSONArray("scriptFunctions")
             if (restoreEngine && functions != null) {

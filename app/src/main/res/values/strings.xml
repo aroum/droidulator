@@ -10,7 +10,6 @@
     <string name="tab_help">Help</string>
     <string name="hint_input">Enter expression or command...</string>
     <string name="btn_tab">Tab</string>
-    <string name="btn_clear">✕</string>
     <string name="access_spinner_tabs">Select section</string>
     <string name="access_btn_add_item">Add item</string>
     <string name="access_btn_delete_all">Delete all items</string>
@@ -21,6 +20,8 @@
     <string name="access_btn_nav_right">Move cursor right</string>
     <string name="access_btn_nav_up">Previous command</string>
     <string name="access_btn_nav_down">Next command</string>
+    <string name="access_btn_script_nav_up">Move cursor up</string>
+    <string name="access_btn_script_nav_down">Move cursor down</string>
     <string name="access_btn_clear">Clear input; long press to clear session</string>
     <string name="access_btn_enter">Send command</string>
     <string name="ui_text_001" formatted="false">Unable to install units data</string>
@@ -46,28 +47,23 @@
     <string name="ui_text_021" formatted="false">Invalid theme JSON format</string>
     <string name="ui_text_022" formatted="false">+</string>
     <string name="ui_text_023" formatted="false">✕</string>
-    <string name="ui_text_024" formatted="false">#</string>
     <string name="ui_text_025" formatted="false">DEG</string>
     <string name="ui_text_026" formatted="false">Welcome to Droidulator Math REPL\nType expressions like \'2+3*4\' or \'sin(90)\'\n</string>
     <string name="ui_text_027" formatted="false">Theme Mode:</string>
     <string name="ui_text_028" formatted="false">Auto</string>
     <string name="ui_text_029" formatted="false">Dark</string>
     <string name="ui_text_030" formatted="false">Light</string>
-    <string name="ui_text_031" formatted="false">Custom Theme Source:</string>
-    <string name="ui_text_032" formatted="false">Load JSON Theme</string>
-    <string name="ui_text_033" formatted="false">Reset to Built-in</string>
+    <string name="ui_text_031" formatted="false">Import / Export:</string>
+    <string name="ui_text_032" formatted="false">Load JSON Themes</string>
+    <string name="ui_text_033" formatted="false">Use Gruvbox</string>
     <string name="ui_text_034" formatted="false">Display &amp; Input Preferences:</string>
     <string name="ui_text_035" formatted="false">Hide Welcome Message on Start</string>
     <string name="ui_text_036" formatted="false">Auto-Pair Brackets &amp; Quotes (( ), [ ], { }, \" \")</string>
     <string name="ui_text_037" formatted="false">Digit Grouping (Spaces for 1 234 and 0.000 001)</string>
     <string name="ui_text_039" formatted="false">Enter Key: Send Command</string>
     <string name="ui_text_040" formatted="false">Clear History &amp; Reset Engine Session</string>
-    <string name="ui_text_041" formatted="false">◀</string>
-    <string name="ui_text_042" formatted="false">▶</string>
-    <string name="ui_text_043" formatted="false">▲</string>
-    <string name="ui_text_044" formatted="false">▼</string>
     <string name="ui_text_045" formatted="false">TAB</string>
-    <string name="ui_text_046" formatted="false">▶ RUN</string>
+    <string name="ui_text_046" formatted="false">Run script</string>
     <string name="ui_text_047" formatted="false">SAVE</string>
     <string name="ui_text_048" formatted="false">Script Name (e.g. my_script)</string>
     <string name="ui_text_049" formatted="false">// Enter your script code here...</string>
@@ -89,8 +85,8 @@
     <string name="edit_constant">Edit Constant \'%1$s\'</string>
     <string name="edit_formula">Edit Formula \'%1$s\'</string>
     <string name="builtin_constant">(Built-in Constant)</string>
-    <string name="action_run">▶ Run</string>
-    <string name="action_eval">▶ Eval</string>
+    <string name="action_run">Run</string>
+    <string name="action_eval">Evaluate</string>
     <string name="script_output_title">Script Output: %1$s</string>
     <string name="script_output_empty">(No output printed)</string>
     <string name="value_for_param">Value for %1$s</string>
@@ -119,4 +115,26 @@
     <string name="units_search_hint">Search unit names or symbols, e.g. mm or millimeter. Up to 100 matches. Names and prefixes are case-sensitive when used in conv.</string>
     <string name="unit_reference_detail">Name\n%1$s\n\nAliases\n%2$s\n\nDefinition\n%3$s\n\nSyntax\nconv(1, &quot;%4$s&quot;, &quot;target_unit&quot;)</string>
     <string name="toolbar_haptics_checkbox">Vibrate on toolbar buttons</string>
+    <string name="custom_font_default">Default monospace</string>
+    <string name="custom_font_current">Font: %1$s</string>
+    <string name="custom_font_hint">TTF/OTF, including Nerd Fonts. Up to 32 fonts, 16 MiB each. Monospaced fonts are recommended for code.</string>
+    <string name="load_custom_font">Load Font</string>
+    <string name="reset_custom_font">Use Default</string>
+    <string name="font_import_failed">Could not load this font. Choose a valid TTF or OTF file up to 16 MiB. The previous font has been kept.</string>
+    <string name="theme_choice">Theme palette</string>
+    <string name="built_in_theme">Gruvbox (built-in)</string>
+    <string name="font_choice">Font</string>
+    <string name="delete_custom_font">Delete Selected Font</string>
+    <string name="delete_font_title">Delete font</string>
+    <string name="delete_font_confirm">Remove %1$s from the font library? The default font will be selected.</string>
+    <string name="export_backup">Export Backup</string>
+    <string name="import_backup">Import Backup</string>
+    <string name="backup_contents">Settings, themes, fonts, variables, constants, formulas, functions, scripts, REPL history and plots.</string>
+    <string name="backup_import_title">Restore backup</string>
+    <string name="backup_import_confirm">This replaces calculator data, history and settings. Fonts from the backup are added to your existing collection.</string>
+    <string name="action_restore">Restore</string>
+    <string name="backup_exported">Backup exported.</string>
+    <string name="backup_imported">Backup restored.</string>
+    <string name="backup_import_failed">Could not restore this backup. Check that it is a valid Droidulator backup.</string>
+    <string name="backup_export_failed">Could not export the backup. Check the destination and available storage.</string>
 </resources>

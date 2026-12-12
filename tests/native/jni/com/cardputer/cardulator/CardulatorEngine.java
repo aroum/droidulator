@@ -7,6 +7,7 @@ public class CardulatorEngine {
   native void nativeInit(); static native void nativeInitUnits(String path); native String nativeEvaluate(String s);
   native String[] nativeEvaluateDetailed(String s);
   native void nativeRegisterScript(String name, String code); native void nativeUnregisterScript(String name);
+  native void nativeRestoreHistory(long firstNumber, double[] values);
   native double nativeGetLastNumericVal();
   native NativeValue[] nativeValues(boolean constants);
   native NativeFormula[] nativeFormulas();
@@ -21,6 +22,16 @@ public class CardulatorEngine {
   public static void main(String[] args) {
     System.load(args[0]);
     CardulatorEngine e = new CardulatorEngine(); e.nativeInit(); e.nativeInitUnits(args[1]);
+    CardulatorEngine restoredHistory = new CardulatorEngine(); restoredHistory.nativeInit();
+    restoredHistory.nativeRestoreHistory(42, new double[]{1.5, 2.5});
+    String resumed = restoredHistory.nativeEvaluate("e42+e43");
+    if (!resumed.startsWith("e44 = ") || restoredHistory.nativeGetLastNumericVal() != 4.0)
+      throw new AssertionError("restored history numbering: " + resumed);
+    try { restoredHistory.nativeRestoreHistory(0, new double[]{9}); throw new AssertionError("invalid history accepted"); }
+    catch (IllegalArgumentException expected) { }
+    restoredHistory.nativeEvaluate("e42");
+    if (restoredHistory.nativeGetLastNumericVal() != 1.5) throw new AssertionError("failed restore changed history");
+    restoredHistory.nativeDestroy(restoredHistory.nativeHandle);
     double[] formattingValues = {0, -0.125, 1.0/3, 1234567.89, 1e-15, Double.NaN, Double.POSITIVE_INFINITY};
     for (int mode=0; mode<3; mode++) for (int precision=0; precision<=12; precision++) {
       e.nativeSetFormatSettings(mode, precision, true);

@@ -75,6 +75,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var mainRoot: LinearLayout
     private lateinit var topHeaderBar: LinearLayout
     private lateinit var spinnerTabs: Spinner
+    private lateinit var spinnerFont: Spinner
+    private var updatingFontChoices = false
+    private var fontChoices: List<FontLibrary.Entry> = emptyList()
     private lateinit var tvMode: TextView
     private lateinit var btnAddItem: Button
 
@@ -98,10 +101,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnEnter: Button
 
     // Settings UI elements
-    private lateinit var rgThemeMode: RadioGroup
-    private lateinit var rbThemeAuto: RadioButton
-    private lateinit var rbThemeDark: RadioButton
-    private lateinit var rbThemeLight: RadioButton
+    private lateinit var spinnerThemeMode: Spinner
+    private lateinit var spinnerTheme: Spinner
     private lateinit var btnLoadCustomTheme: Button
     private lateinit var btnResetCustomTheme: Button
     private lateinit var btnSettingsEnterAction: CheckBox
@@ -245,6 +246,7 @@ class MainActivity : AppCompatActivity() {
         applySystemInsets(mainRoot)
         topHeaderBar = mainRoot.getChildAt(0) as LinearLayout
         spinnerTabs = findViewById(R.id.spinner_tabs)
+        spinnerFont = findViewById(R.id.spinner_font)
         tvMode = findViewById(R.id.tv_mode)
         btnAddItem = findViewById(R.id.btn_add_item)
         btnDeleteAll = findViewById(R.id.btn_delete_all)
@@ -270,10 +272,8 @@ class MainActivity : AppCompatActivity() {
         btnEnter = findViewById(R.id.btn_enter)
 
         // Settings views
-        rgThemeMode = findViewById(R.id.rg_theme_mode)
-        rbThemeAuto = findViewById(R.id.rb_theme_auto)
-        rbThemeDark = findViewById(R.id.rb_theme_dark)
-        rbThemeLight = findViewById(R.id.rb_theme_light)
+        spinnerThemeMode = findViewById(R.id.spinner_theme_mode)
+        spinnerTheme = findViewById(R.id.spinner_theme)
         btnLoadCustomTheme = findViewById(R.id.btn_load_custom_theme)
         btnResetCustomTheme = findViewById(R.id.btn_reset_custom_theme)
         btnSettingsEnterAction = findViewById(R.id.btn_settings_enter_action)
@@ -315,18 +315,52 @@ class MainActivity : AppCompatActivity() {
             tvOutput.text = welcomeMessage
         }
 
-        listOf(rbThemeAuto, rbThemeDark, rbThemeLight).getOrNull(themeMode)?.isChecked = true
-        if (themeMode !in 0..2) rbThemeAuto.isChecked = true
-
-        themeSettings.restoreCustomPalette()
+        themeSettings.restore()
+        setupThemeChoices()
 
         setupTabSpinner()
         setupFormatSpinners()
+        etInput.setText(session.inputDraft)
         setupInputHandlers()
         setupControlButtons()
         setupNavigationButtons()
         setupErrorOverlayHandlers()
         setupSettingsHandlers()
+        setupFontChoice()
+        session.fontSelection.observe(this) { selection ->
+            updateFontChoices(selection)
+            applyAppFont()
+        }
+        session.fontBusy.observe(this) { busy ->
+            for (id in listOf(R.id.btn_load_custom_font, R.id.btn_reset_custom_font,
+                R.id.btn_export_backup, R.id.btn_import_backup)) findViewById<View>(id).isEnabled = !busy
+            spinnerFont.isEnabled = !busy
+            spinnerThemeMode.isEnabled = !busy
+            spinnerTheme.isEnabled = !busy
+            btnLoadCustomTheme.isEnabled = !busy
+            btnResetCustomTheme.isEnabled = !busy && themeSettings.library.selected != 0
+            findViewById<View>(R.id.btn_delete_custom_font).isEnabled = !busy && session.fontSelection.value?.name != null
+        }
+        session.fontResult.observe(this) { event ->
+            if (event != null) {
+                session.fontResult.value = null
+                val message = when {
+                    !event.success && event.operation == CalculatorSession.FontOperation.IMPORT_BACKUP -> R.string.backup_import_failed
+                    !event.success && event.operation == CalculatorSession.FontOperation.EXPORT_BACKUP -> R.string.backup_export_failed
+                    !event.success -> R.string.font_import_failed
+                    event.operation == CalculatorSession.FontOperation.EXPORT_BACKUP -> R.string.backup_exported
+                    event.operation == CalculatorSession.FontOperation.IMPORT_BACKUP -> R.string.backup_imported
+                    else -> null
+                }
+                if (message != null) Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                if (event.success && event.operation == CalculatorSession.FontOperation.IMPORT_BACKUP) {
+                    // A fresh task prevents old widget saved state from overriding imported settings.
+                    startActivity(android.content.Intent(this, MainActivity::class.java).addFlags(
+                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK))
+                    finish()
+                }
+            }
+        }
 
         // Apply theme upon creation and restore the retained REPL output.
         applyTheme()
@@ -347,6 +381,8 @@ class MainActivity : AppCompatActivity() {
     private fun spinnerColor(spinner: Spinner): Int = when (spinner) {
         spinnerTabs -> ThemePalette.green
         spinnerFmtMode -> ThemePalette.orange
+        spinnerFont, spinnerTheme -> ThemePalette.aqua
+        spinnerThemeMode -> ThemePalette.green
         else -> ThemePalette.yellow
     }
 
@@ -361,7 +397,7 @@ class MainActivity : AppCompatActivity() {
         object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, items) {
             private fun row(position: Int, popup: Boolean) = TextView(this@MainActivity).apply {
                 text = items[position]
-                typeface = android.graphics.Typeface.MONOSPACE
+                typeface = AppFonts.regular
                 textSize = 13f
                 gravity = android.view.Gravity.CENTER
                 minHeight = dp(36)
@@ -422,7 +458,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupTabSpinner() {
-        for (spinner in listOf(spinnerTabs, spinnerFmtMode, spinnerFmtPrec)) {
+        for (spinner in listOf(spinnerTabs, spinnerFmtMode, spinnerFmtPrec, spinnerThemeMode, spinnerTheme, spinnerFont)) {
             spinner.addOnLayoutChangeListener { _, left, _, right, _, _, _, _, _ ->
                 if (right > left) {
                     spinner.dropDownWidth = right - left
@@ -531,6 +567,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                session.inputDraft = s?.toString().orEmpty()
                 if (!isSubmitting) {
                     dismissErrorOverlay()
                 }
@@ -601,7 +638,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun afterTextChanged(s: Editable?) {
-                if (isHighlighting || s == null || (s is Editable && highlighter.isApplying(s))) return
+                if (isHighlighting || s == null || highlighter.isApplying(s)) return
                 highlighter.apply(etInput.editableText)
             }
         })
@@ -655,7 +692,7 @@ class MainActivity : AppCompatActivity() {
                     else getString(R.string.delete_all_confirm, tabTitle(activeTab))
                 setTextColor(fgColor)
                 textSize = 14f
-                typeface = android.graphics.Typeface.MONOSPACE
+                typeface = AppFonts.regular
             }
             dialogs.show(getString(R.string.delete_all_title, tabTitle(activeTab)), tvMsg, positiveText = getString(R.string.action_delete_all)) {
                 session.clearLibrary(activeTab)
@@ -749,16 +786,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupSettingsHandlers() {
-        rgThemeMode.setOnCheckedChangeListener { _, checkedId ->
-            themeMode = when (checkedId) {
-                R.id.rb_theme_dark -> 1
-                R.id.rb_theme_light -> 2
-                else -> 0
-            }
-            themeSettings.mode = themeMode
-            applyTheme()
-        }
-
         cbDigitGrouping.setOnCheckedChangeListener { _, isChecked ->
             isDigitGroupingActive = isChecked
             updateFormatSettings()
@@ -792,14 +819,35 @@ class MainActivity : AppCompatActivity() {
             clearSessionAndHistory()
         }
 
+        findViewById<View>(R.id.btn_load_custom_font).setOnClickListener {
+            customFontLauncher.launch("*/*")
+        }
+        findViewById<View>(R.id.btn_reset_custom_font).setOnClickListener {
+            session.chooseFont(applicationContext, FontLibrary.DEFAULT)
+        }
+
+        findViewById<View>(R.id.btn_delete_custom_font).setOnClickListener {
+            val selected = session.fontSelection.value ?: return@setOnClickListener
+            if (selected.id == FontLibrary.DEFAULT) return@setOnClickListener
+            val message = TextView(this).apply { text = getString(R.string.delete_font_confirm, selected.name) }
+            dialogs.show(getString(R.string.delete_font_title), message, positiveText = getString(R.string.action_delete)) {
+                session.deleteFont(applicationContext, selected.id)
+            }
+        }
+        findViewById<View>(R.id.btn_export_backup).setOnClickListener {
+            exportBackupLauncher.launch("droidulator-backup.zip")
+        }
+        findViewById<View>(R.id.btn_import_backup).setOnClickListener {
+            importBackupLauncher.launch("*/*")
+        }
+
         btnLoadCustomTheme.setOnClickListener {
             openCustomThemeFilePicker()
         }
 
         btnResetCustomTheme.setOnClickListener {
-            themeSettings.resetCustomPalette()
-            applyTheme()
-            Toast.makeText(this, this@MainActivity.getString(R.string.ui_text_003), Toast.LENGTH_SHORT).show()
+            selectTheme(0)
+            spinnerTheme.setSelection(0)
         }
     }
 
@@ -917,7 +965,7 @@ class MainActivity : AppCompatActivity() {
     // Keep engine controls from waiting on the worker's native lock while a
     // mutating command is running. Rendering and system navigation stay free.
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean =
-        if (readyForCommands && session.commandRunning) true else super.dispatchTouchEvent(event)
+        if (readyForCommands && (session.commandRunning || session.fontBusy.value == true)) true else super.dispatchTouchEvent(event)
 
 
     private var readyForCommands = false
@@ -998,11 +1046,6 @@ class MainActivity : AppCompatActivity() {
                 toolbarKeyboard.visibility = View.GONE
 
                 updateEnterActionButtonText()
-                when (themeMode) {
-                    1 -> rbThemeDark.isChecked = true
-                    2 -> rbThemeLight.isChecked = true
-                    else -> rbThemeAuto.isChecked = true
-                }
             }
             "Variables", "Formulas", "Constants", "Scripts", "Help", "Units" -> {
                 scrollView.visibility = View.GONE
@@ -1122,17 +1165,118 @@ class MainActivity : AppCompatActivity() {
         definitionController.show(title, "", hintText, activeTab)
     }
 
-    private val customThemeLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
+    private val customFontLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()
+    ) { uris ->
+        if (uris.isNotEmpty()) session.importFonts(applicationContext, uris)
+    }
+
+    private val exportBackupLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri -> if (uri != null) session.exportBackup(applicationContext, uri) }
+
+    private val importBackupLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
         if (uri != null) {
+            val message = TextView(this).apply { text = getString(R.string.backup_import_confirm) }
+            dialogs.show(getString(R.string.backup_import_title), message, positiveText = getString(R.string.action_restore)) {
+                session.importBackup(applicationContext, uri)
+            }
+        }
+    }
+
+    private fun setupFontChoice() {
+        spinnerFont.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (updatingFontChoices || session.fontBusy.value == true) return
+                val chosen = fontChoices.getOrNull(position)?.id ?: return
+                if (chosen != session.fontSelection.value?.id) session.chooseFont(applicationContext, chosen)
+            }
+        }
+    }
+
+    private fun updateFontChoices(selection: CalculatorFontSettings.Selection) {
+        fontChoices = listOf(FontLibrary.Entry(FontLibrary.DEFAULT, getString(R.string.custom_font_default))) + selection.entries
+        val labels = fontChoices.map { entry ->
+            if (fontChoices.count { it.name == entry.name } > 1) "${entry.name} (${entry.id.take(6)})" else entry.name
+        }.toTypedArray()
+        updatingFontChoices = true
+        try {
+            spinnerFont.adapter = spinnerAdapter(labels, spinnerFont)
+            spinnerFont.setSelection(fontChoices.indexOfFirst { it.id == selection.id }.coerceAtLeast(0))
+        } finally { updatingFontChoices = false }
+        findViewById<View>(R.id.btn_delete_custom_font).isEnabled = session.fontBusy.value != true && selection.id != FontLibrary.DEFAULT
+    }
+
+    private fun applyAppFont() {
+        AppFonts.apply(mainRoot)
+        plotView.applyFont()
+        for (dialog in activeDialogs) dialog.window?.decorView?.let(AppFonts::apply)
+        for (spinner in listOf(spinnerTabs, spinnerFmtMode, spinnerFmtPrec, spinnerThemeMode, spinnerTheme, spinnerFont)) {
+            (spinner.adapter as? ArrayAdapter<*>)?.notifyDataSetChanged()
+        }
+        findViewById<TextView>(R.id.tv_custom_font).text = getString(R.string.font_choice)
+    }
+
+    private fun setupThemeChoices() {
+        val modeLabels = arrayOf(R.string.ui_text_028, R.string.ui_text_029, R.string.ui_text_030)
+            .map { getString(it) }.toTypedArray()
+        spinnerThemeMode.adapter = spinnerAdapter(modeLabels, spinnerThemeMode)
+        spinnerThemeMode.setSelection(themeMode)
+        spinnerThemeMode.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (position == themeMode || session.fontBusy.value == true) return
+                themeMode = position
+                themeSettings.mode = position
+                applyTheme()
+            }
+        }
+
+        updateThemeChoices()
+        spinnerTheme.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (position != themeSettings.library.selected && session.fontBusy.value != true) selectTheme(position)
+            }
+        }
+    }
+
+    private fun updateThemeChoices() {
+        val state = themeSettings.library
+        val names = listOf(getString(R.string.built_in_theme)) + state.entries.map { it.name }
+        val totals = names.groupingBy { it }.eachCount()
+        val seen = mutableMapOf<String, Int>()
+        val labels = names.map { name ->
+            val number = (seen[name] ?: 0) + 1
+            seen[name] = number
+            if (totals.getValue(name) > 1) "$name ($number)" else name
+        }
+        spinnerTheme.adapter = spinnerAdapter(labels.toTypedArray(), spinnerTheme)
+        spinnerTheme.setSelection(state.selected)
+        btnResetCustomTheme.isEnabled = state.selected != 0 && session.fontBusy.value != true
+    }
+
+    private fun selectTheme(position: Int) {
+        themeSettings.select(position)
+        btnResetCustomTheme.isEnabled = position != 0
+        applyTheme()
+    }
+
+    private val customThemeLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()
+    ) { uris ->
+        if (uris.isNotEmpty() && session.fontBusy.value != true) {
             try {
-                if (themeSettings.importCustomPalette(uri)) {
-                    applyTheme()
-                    Toast.makeText(this, R.string.ui_text_020, Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(this, R.string.ui_text_021, Toast.LENGTH_LONG).show()
-                }
+                themeSettings.importThemes(uris)
+                updateThemeChoices()
+                applyTheme()
+                Toast.makeText(this, R.string.ui_text_020, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(this, getString(R.string.theme_load_failed, e.message.orEmpty()), Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.theme_load_failed,
+                    e.localizedMessage ?: getString(R.string.ui_text_021)), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -1173,6 +1317,10 @@ class MainActivity : AppCompatActivity() {
             btnTab to ThemePalette.yellow, btnClear to ThemePalette.red,
             btnEnter to ThemePalette.green,
             btnLoadCustomTheme to ThemePalette.aqua,
+            findViewById<Button>(R.id.btn_load_custom_font) to ThemePalette.aqua,
+            findViewById<Button>(R.id.btn_delete_custom_font) to ThemePalette.red,
+            findViewById<Button>(R.id.btn_export_backup) to ThemePalette.aqua,
+            findViewById<Button>(R.id.btn_import_backup) to ThemePalette.aqua,
             btnSettingsClearHistory to ThemePalette.red
         )
         for ((button, color) in themedButtons) {
@@ -1181,26 +1329,26 @@ class MainActivity : AppCompatActivity() {
             button.setTextColor(btnFg)
             (button as? com.google.android.material.button.MaterialButton)?.iconTint = ColorStateList.valueOf(btnFg)
         }
-        for (spinner in listOf(spinnerTabs, spinnerFmtMode, spinnerFmtPrec)) {
+        for (spinner in listOf(spinnerTabs, spinnerFmtMode, spinnerFmtPrec, spinnerThemeMode, spinnerTheme, spinnerFont)) {
             spinner.background = rounded(spinnerColor(spinner))
             spinner.setPopupBackgroundDrawable(rounded(bgSoftColor))
         }
-        (spinnerTabs.adapter as? ArrayAdapter<*>)?.notifyDataSetChanged()
-        (spinnerFmtMode.adapter as? ArrayAdapter<*>)?.notifyDataSetChanged()
-        (spinnerFmtPrec.adapter as? ArrayAdapter<*>)?.notifyDataSetChanged()
+        for (spinner in listOf(spinnerTabs, spinnerFmtMode, spinnerFmtPrec, spinnerThemeMode, spinnerTheme, spinnerFont)) {
+            (spinner.adapter as? ArrayAdapter<*>)?.notifyDataSetChanged()
+        }
 
         // Scroll Views & Plot View
         scrollView.setBackgroundColor(bgColor)
         tvOutput.setTextColor(fgColor)
         tvMode.background = rounded(ThemePalette.yellow)
         tvMode.setTextColor(ThemePalette.textOn(ThemePalette.yellow))
-        tvMode.typeface = android.graphics.Typeface.MONOSPACE
+        tvMode.typeface = AppFonts.regular
         tvMode.textSize = 13f
         searchField.apply {
             background = rounded(ThemePalette.bgSoft)
             setTextColor(ThemePalette.fgText)
             setHintTextColor(ThemePalette.fgDim)
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = AppFonts.regular
         }
         findViewById<com.google.android.material.button.MaterialButton>(R.id.search_toggle).apply {
             backgroundTintList = ColorStateList.valueOf(ThemePalette.aqua)
@@ -1216,13 +1364,20 @@ class MainActivity : AppCompatActivity() {
         tvSettingsSectionDisplay.setTextColor(fgColor)
 
         val settingsTint = ColorStateList.valueOf(ThemePalette.aqua)
-        listOf(rbThemeAuto, rbThemeDark, rbThemeLight, cbHideWelcome, cbAutoPair,
+        listOf(cbHideWelcome, cbAutoPair,
             cbDigitGrouping, btnSettingsEnterAction,
             findViewById<CheckBox>(R.id.cb_toolbar_haptics)).forEach { control ->
             control.setTextColor(fgColor)
             control.buttonTintList = settingsTint
         }
 
+        findViewById<TextView>(R.id.tv_backup_hint).setTextColor(fgDimColor)
+        findViewById<TextView>(R.id.tv_custom_font).setTextColor(fgColor)
+        findViewById<TextView>(R.id.tv_custom_font_hint).setTextColor(fgDimColor)
+        findViewById<Button>(R.id.btn_reset_custom_font).apply {
+            setTextColor(fgColor)
+            backgroundTintList = ColorStateList.valueOf(bgSoftColor)
+        }
         btnResetCustomTheme.setTextColor(fgColor)
         btnResetCustomTheme.backgroundTintList = ColorStateList.valueOf(bgSoftColor)
 
@@ -1239,6 +1394,8 @@ class MainActivity : AppCompatActivity() {
         }
         rebuildReplOutput()
 
+        applyAppFont()
+
         // Re-apply syntax highlighting for input field if non-empty
         if (etInput.text.isNotEmpty()) {
             highlighter.apply(etInput.text)
@@ -1246,7 +1403,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (readyForCommands && session.commandRunning && event.keyCode != KeyEvent.KEYCODE_BACK)
+        if (readyForCommands && (session.commandRunning || session.fontBusy.value == true) && event.keyCode != KeyEvent.KEYCODE_BACK)
             return true
         if (event.action == KeyEvent.ACTION_DOWN) {
             dismissErrorOverlay()
