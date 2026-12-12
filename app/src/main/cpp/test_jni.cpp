@@ -1487,6 +1487,11 @@ int main() {
     // Test Case 7: plot.xlim and plot.ylim vector support [min, max] and [min max]
     double plot_res = 0.0;
     std::string plot_err = "";
+    for (const auto* input : {"plot()", "plot(  )", "plot(,x)", "plot(x,)"}) {
+        assert(handlePlotCommands(input, plot_err, plot_res));
+        assert(plot_err == "plot requires an expression or X and Y values");
+        plot_err.clear();
+    }
     bool handled = handlePlotCommands("plot.xlim([-5, 5])", plot_err, plot_res);
     assert(handled && plot_err.empty() && engineState().plot_manual_limits && engineState().plot_xlim_min == -5.0 && engineState().plot_xlim_max == 5.0);
     assert(engineState().plot_manual_x && !engineState().plot_manual_y);

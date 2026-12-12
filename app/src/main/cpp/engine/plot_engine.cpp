@@ -91,6 +91,10 @@ bool handlePlotCommands(const std::string& line, std::string& err, double& resul
     if (trimmed.rfind("plot(", 0) == 0 && trimmed.back() == ')') {
         std::string inner = trimmed.substr(5, trimmed.size() - 6);
         std::vector<std::string> args = expression::splitArguments(inner);
+        if (args.empty() || args[0].empty() || (args.size() >= 2 && args[1].empty())) {
+            err = "plot requires an expression or X and Y values";
+            return true;
+        }
         std::string x_str = "x";
         std::string y_str = "";
         std::string color_str = "green";
