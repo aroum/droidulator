@@ -18,9 +18,12 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: zulu
-          java-version: '17'
-      - name: Install Android build dependencies
-        run: sdkmanager "platforms;android-36" "cmake;3.22.1"
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: >-
+            platforms;android-36 build-tools;35.0.0
+            cmake;3.22.1 ndk;27.0.12077973
       - name: Run unit tests and build debug APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v6
