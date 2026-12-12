@@ -51,6 +51,8 @@ class AndroidRegressionTest {
         check(Build.HARDWARE in listOf("ranchu", "goldfish") || Build.FINGERPRINT.contains("generic"))
         for (name in listOf("user_data.json", "plot_state.bin"))
             for (suffix in listOf("", ".bak", ".new")) File(context.filesDir, name + suffix).delete()
+        File(context.filesDir, "fonts").deleteRecursively()
+        android.util.AtomicFile(File(context.filesDir, "custom_font.sfnt")).delete()
         context.getSharedPreferences("droidulator_prefs", Context.MODE_PRIVATE).edit().clear()
             .putBoolean("hide_welcome", true).putBoolean("enter_send_mode", true).commit()
         launch()
@@ -472,6 +474,70 @@ class AndroidRegressionTest {
             assertFalse(screen.getSharedPreferences("droidulator_prefs", Context.MODE_PRIVATE)
                 .getBoolean("toolbar_haptics", true))
         }
+    }
+
+    @Test fun fullBackupRestoresFontCollectionFunctionsAndHistory() {
+        val systemFonts = File("/system/fonts").listFiles().orEmpty()
+            .filter { it.isFile && it.extension in listOf("ttf", "otf") && it.length() in 12..FontFileFormat.MAX_BYTES.toLong() }
+            .sortedBy(File::length).distinctBy { FontLibrary.digest(it) }.take(2)
+        assertEquals("Two platform font fixtures are required", 2, systemFonts.size)
+        activity { session(it).importFonts(context, systemFonts.map(android.net.Uri::fromFile)) }
+        await("two imported fonts") {
+            activity { session(it).fontBusy.value == false && session(it).fontSelection.value?.entries?.size == 2 }
+        }
+        val selectedId = activity { session(it).fontSelection.value!!.entries.first().id }
+        activity { session(it).chooseFont(context, selectedId) }
+        await("selected first font") { activity { session(it).fontSelection.value?.id == selectedId } }
+        submit("backup_value=1/7")
+        submit("backup_array=[1,2,3]")
+        submit("backup_formula(x)=x+1")
+        submit("fn backup_function(x) { return x+2 }")
+        val history = activity { session(it).replHistory.toList() }
+        val display = activity { session(it).replDisplayItems.toList() }
+        val scripts = activity { session(it).userScripts.toList() }
+        val slots = "black red green yellow blue magenta cyan white bright_black bright_red bright_green " +
+            "bright_yellow bright_blue bright_magenta bright_cyan bright_white"
+        val palettes = listOf("First" to "#282828", "Second" to "#3c3836").map { (name, color) ->
+            val rgb = org.json.JSONObject()
+            slots.split(' ').forEach { rgb.put(it, color) }
+            ThemeLibrary.parse(org.json.JSONObject().put("name", name).put("dark", rgb).toString(), name)
+        }
+        val themes = ThemeLibrary.State(palettes, selected = 2)
+        val prefs = context.getSharedPreferences("droidulator_prefs", Context.MODE_PRIVATE)
+        assertTrue(prefs.edit().putString(ThemeLibrary.KEY, ThemeLibrary.encode(themes)).commit())
+        val fonts = CalculatorFontSettings(context)
+        val backup = CalculatorBackup(context, fonts)
+        val archive = File(context.cacheDir, "full-backup-test.zip")
+        try {
+            engine {
+                backup.export(android.net.Uri.fromFile(archive), CalculatorStateCodec.capture(this, scripts, history, display))
+            }
+            submit("backup_value=999")
+            assertTrue(prefs.edit().remove(ThemeLibrary.KEY).commit())
+            val prepared = engine { backup.restore(android.net.Uri.fromFile(archive), this) }
+            try {
+                assertEquals(themes, ThemeLibrary.decode(prefs.getString(ThemeLibrary.KEY, null)!!))
+                assertEquals(selectedId, prepared.font.id)
+                assertEquals(2, prepared.font.entries.size)
+                assertEquals(history, prepared.state.commands)
+                assertEquals(display.size, prepared.state.display.size)
+                assertEquals(1.0 / 7, prepared.engine.nativeValues(false).first { it.name == "backup_value" }.scalar, 0.0)
+                prepared.engine.nativeEvaluate("backup_function(3)")
+                assertEquals(5.0, prepared.engine.nativeGetLastNumericVal(), 0.0)
+                prepared.engine.nativeEvaluate("backup_formula(3)")
+                assertEquals(4.0, prepared.engine.nativeGetLastNumericVal(), 0.0)
+                assertArrayEquals(doubleArrayOf(1.0, 2.0, 3.0),
+                    prepared.engine.nativeValues(false).first { it.name == "backup_array" }.elements, 0.0)
+            } finally { prepared.engine.close() }
+            val saved = UserDataStorage(context).read()
+            archive.writeText("invalid archive")
+            try {
+                engine { backup.restore(android.net.Uri.fromFile(archive), this) }
+                fail("Invalid backup accepted")
+            } catch (_: IllegalArgumentException) { }
+            assertEquals(saved, UserDataStorage(context).read())
+            assertEquals(selectedId, fonts.library.state().active)
+        } finally { archive.delete() }
     }
 
     private fun containsCard(screen: MainActivity, title: String, subtitle: String): Boolean {

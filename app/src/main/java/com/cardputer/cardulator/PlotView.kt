@@ -7,6 +7,7 @@ import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import kotlin.math.abs
@@ -28,8 +29,8 @@ class PlotView @JvmOverloads constructor(
     )
 
     private val density = resources.displayMetrics.density
-    private val scaledDensity = resources.displayMetrics.scaledDensity
     private fun dp(value: Float) = value * density
+    private fun sp(value: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
     private var isLightTheme = false
 
     private val bgPaint = Paint().apply {
@@ -42,9 +43,9 @@ class PlotView @JvmOverloads constructor(
     }
 
     private val textPaint = Paint().apply {
-        textSize = 12f * scaledDensity
+        textSize = sp(12f)
         isAntiAlias = true
-        typeface = android.graphics.Typeface.MONOSPACE
+        typeface = AppFonts.regular
     }
 
     private val linePaint = Paint().apply {
@@ -71,9 +72,9 @@ class PlotView @JvmOverloads constructor(
     }
 
     private val cursorTextPaint = Paint().apply {
-        textSize = 13f * scaledDensity
+        textSize = sp(13f)
         isAntiAlias = true
-        typeface = android.graphics.Typeface.MONOSPACE
+        typeface = AppFonts.regular
         isFakeBoldText = true
     }
 
@@ -117,8 +118,15 @@ class PlotView @JvmOverloads constructor(
         updateThemeColors()
     }
 
+    fun applyFont() {
+        textPaint.typeface = AppFonts.regular
+        cursorTextPaint.typeface = AppFonts.regular
+        invalidate()
+    }
+
     fun setThemeMode(isLight: Boolean) {
         isLightTheme = isLight
+        applyFont()
         updateThemeColors()
         invalidate()
     }

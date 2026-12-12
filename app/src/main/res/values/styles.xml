@@ -9,6 +9,13 @@
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
     </style>
+    <style name="Widget.Droidulator.IconButton" parent="Widget.Droidulator.Button">
+        <item name="iconSize">@dimen/toolbar_icon_size</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconTint">@color/gruvbox_bg</item>
+        <item name="android:text">@null</item>
+    </style>
     <style name="Theme.Droidulator" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="materialButtonStyle">@style/Widget.Droidulator.Button</item>
         <item name="colorPrimary">@color/gruvbox_green</item>

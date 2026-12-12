@@ -86,14 +86,14 @@ Droidulator supports dynamic theme switching via **Settings**:
 - **Auto**: Automatically matches Android system Day/Night mode.
 - **Dark**: Dark palette mode.
 - **Light**: Light palette mode.
-- **Custom Theme Source**: Load custom JSON theme files directly from device storage or reset to built-in defaults.
+- **Theme palette**: Load one or more JSON files and switch between saved palettes by name.
 
 ### Custom JSON Theme Specification
 
-A theme file has a `dark` palette, a `light` palette, or both. Each supplied
+A theme file has an optional `name` and a `dark` palette, a `light` palette, or both. If the name is missing, Droidulator uses the filename. Each supplied
 palette defines exactly 16 ANSI slots as `#RRGGBB` strings. Missing modes use
 the built-in palette. Import [Gruvbox ANSI](docs/gruvbox-ansi.json) from
-**Settings → Load JSON Theme** to try the format.
+**Settings → Load JSON Themes** to try the format.
 
 The built-in theme uses the same Gruvbox terminal colors. Slot names follow
 ANSI order. In Gruvbox, `black` is the main background and `bright_white` is

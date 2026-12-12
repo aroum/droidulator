@@ -26,6 +26,13 @@ class CalculatorSession : ViewModel() {
     private val engineQueue = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private lateinit var repository: CalculatorRepository
+    private var fontSettings: CalculatorFontSettings? = null
+    internal val fontSelection = MutableLiveData<CalculatorFontSettings.Selection>()
+    internal val fontBusy = MutableLiveData(false)
+    internal enum class FontOperation { IMPORT, SELECT, DELETE, EXPORT_BACKUP, IMPORT_BACKUP }
+    internal data class FontResult(val operation: FontOperation, val success: Boolean)
+    internal val fontResult = MutableLiveData<FontResult?>(null)
+    @Volatile private var pendingImport: CalculatorBackup.Prepared? = null
     internal val scriptLibrary by lazy {
         ScriptLibraryController(userScripts, engine::nativeRegisterScript, engine::nativeUnregisterScript)
     }
@@ -33,6 +40,13 @@ class CalculatorSession : ViewModel() {
     fun initialize(context: Context): Boolean {
         if (initialized) return !storageLoadFailed
         repository = CalculatorRepository(context.applicationContext, this)
+        val fonts = fontSettings ?: CalculatorFontSettings(context.applicationContext).also { fontSettings = it }
+        if (fontSelection.value == null && fontBusy.value != true) {
+            fonts.restore().also {
+                AppFonts.select(it.typeface)
+                fontSelection.value = it
+            }
+        }
         val fresh = engine.initializeOnce()
         repository.load(fresh) { }
         if (fresh) repository.restorePlot()
@@ -45,6 +59,68 @@ class CalculatorSession : ViewModel() {
         val scripts = userScripts.toList()
         compute({ repository.save(scripts) }) { }
     }
+
+    private fun fonts(context: Context): CalculatorFontSettings = fontSettings
+        ?: CalculatorFontSettings(context.applicationContext).also { fontSettings = it }
+
+    private fun fontTask(context: Context, operation: FontOperation, work: (CalculatorFontSettings) -> CalculatorFontSettings.Selection?) {
+        if (fontBusy.value == true || commandRunning) return
+        val fonts = fonts(context)
+        fontBusy.value = true
+        compute({ work(fonts) }) { result ->
+            result.onSuccess { selection ->
+                if (operation == FontOperation.IMPORT_BACKUP) {
+                    pendingImport?.let { prepared ->
+                        engine.swapState(prepared.engine)
+                        userScripts.clear(); userScripts.addAll(prepared.state.scripts)
+                        replHistory.clear(); replHistory.addAll(prepared.state.commands)
+                        replDisplayItems.clear(); replDisplayItems.addAll(prepared.state.display)
+                        inputDraft = prepared.state.inputDraft
+                        definitionDraft = null; formulaRunDraft = null; scriptDraft = null
+                        commandResult.value = null
+                        storageLoadFailed = false
+                        pendingImport = null
+                        engineQueue.execute { prepared.engine.close() }
+                    }
+                }
+                if (selection != null) {
+                    AppFonts.select(selection.typeface)
+                    fontSelection.value = selection
+                }
+            }
+            fontBusy.value = false
+            fontResult.value = FontResult(operation, result.isSuccess)
+        }
+    }
+
+    internal fun importFonts(context: Context, uris: List<android.net.Uri>) =
+        fontTask(context, FontOperation.IMPORT) { it.importFonts(uris) }
+
+    internal fun chooseFont(context: Context, id: String) =
+        fontTask(context, FontOperation.SELECT) { it.select(id) }
+
+    internal fun deleteFont(context: Context, id: String) =
+        fontTask(context, FontOperation.DELETE) { it.remove(id) }
+
+    internal fun exportBackup(context: Context, uri: android.net.Uri) {
+        val scripts = userScripts.toList()
+        val commands = replHistory.toList()
+        val display = replDisplayItems.toList()
+        val draft = inputDraft
+        fontTask(context, FontOperation.EXPORT_BACKUP) {
+            require(!storageLoadFailed) { "Saved calculator data is damaged" }
+            val state = CalculatorStateCodec.capture(engine, scripts, commands, display, draft)
+            CalculatorBackup(context.applicationContext, it).export(uri, state)
+            null
+        }
+    }
+
+    internal fun importBackup(context: Context, uri: android.net.Uri) =
+        fontTask(context, FontOperation.IMPORT_BACKUP) {
+            val prepared = CalculatorBackup(context.applicationContext, it).restore(uri, engine)
+            pendingImport = prepared
+            prepared.font
+        }
 
     internal fun newAutocompleteController() = AutocompleteController(
         { source, prefix -> engine.nativeGetConvUnits(source, prefix).split("\n").filter(String::isNotEmpty) },
@@ -130,8 +206,9 @@ class CalculatorSession : ViewModel() {
             performanceTrace("Droidulator.command") {
                 val entry = if (scriptName == null) evaluateEntry(input) else
                     ReplDisplayItem("", nativeRunScript(input), false, isRawText = true)
+                repository.save(scripts, entry.takeIf { definition == null },
+                    input.takeIf { scriptName == null && definition == null }, scriptName)
                 if (!entry.isError) {
-                    repository.save(scripts)
                     if (scriptName != null || input.startsWith("plot(") || input.startsWith("plot.") || input.startsWith("run("))
                         repository.savePlot()
                 }
@@ -158,7 +235,11 @@ class CalculatorSession : ViewModel() {
         cleared = true
         deliveries.forEach { it.cancel() }
         deliveries.clear()
-        engineQueue.execute { if (engineDelegate.isInitialized()) engine.close() }
+        engineQueue.execute {
+            pendingImport?.engine?.close()
+            pendingImport = null
+            if (engineDelegate.isInitialized()) engine.close()
+        }
         engineQueue.shutdown()
         super.onCleared()
     }
@@ -177,4 +258,5 @@ class CalculatorSession : ViewModel() {
 
     val replHistory = mutableListOf<String>()
     val replDisplayItems = mutableListOf<ReplDisplayItem>()
+    var inputDraft: String = ""
 }

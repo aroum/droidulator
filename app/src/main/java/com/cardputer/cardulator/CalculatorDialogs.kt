@@ -26,7 +26,7 @@ internal class CalculatorDialogs(
             hint = activity.getString(R.string.value_for_param, parameter)
             setText(value)
             setSelection(text.length)
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = AppFonts.regular
             background = GradientDrawable().apply {
                 setColor(ThemePalette.bgSoft)
                 cornerRadius = dp(8).toFloat()
@@ -50,7 +50,7 @@ internal class CalculatorDialogs(
         setText(draft.expression)
         setSelection(draft.cursor.coerceIn(0, length()))
         hint = hintText
-        typeface = android.graphics.Typeface.MONOSPACE
+        typeface = AppFonts.regular
         background = GradientDrawable().apply {
             setColor(ThemePalette.bgSoft)
             cornerRadius = dp(8).toFloat()
@@ -75,7 +75,7 @@ internal class CalculatorDialogs(
             text = activity.getString(R.string.delete_confirm, itemName)
             setTextColor(fgColor)
             textSize = 14f
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = AppFonts.regular
         }
 
         show(activity.getString(R.string.delete_confirm_title), tvMsg, positiveText = activity.getString(R.string.action_delete)) {
@@ -87,7 +87,7 @@ internal class CalculatorDialogs(
     fun showHelpDetail(topic: String, detail: String) {
         val body = TextView(activity).apply {
             text = detail
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = AppFonts.regular
             setTextColor(ThemePalette.fgText)
             textSize = 14f
             setPadding(dp(12), dp(8), dp(12), dp(8))
@@ -106,7 +106,7 @@ internal class CalculatorDialogs(
             text = if (logText.isBlank()) activity.getString(R.string.script_output_empty) else logText
             setTextColor(fgColor)
             textSize = 13f
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = AppFonts.regular
             setPadding(dp(20), dp(16), dp(20), dp(16))
         }
 
@@ -168,7 +168,7 @@ internal class CalculatorDialogs(
             text = title
             setTextColor(fgColor)
             textSize = 16f
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = AppFonts.regular
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setPadding(0, 0, 0, dp(16))
         }
@@ -201,7 +201,7 @@ internal class CalculatorDialogs(
                     text = activity.getString(R.string.ui_text_011)
                     setTextColor(fgColor)
                     setBackgroundColor(Color.TRANSPARENT)
-                    typeface = android.graphics.Typeface.MONOSPACE
+                    typeface = AppFonts.regular
                     textSize = 13f
                     setOnClickListener { dialog.dismiss() }
                 }
@@ -213,7 +213,7 @@ internal class CalculatorDialogs(
                     text = positiveText
                     setTextColor(ThemePalette.textOn(btnAqua))
                     backgroundTintList = ColorStateList.valueOf(btnAqua)
-                    typeface = android.graphics.Typeface.MONOSPACE
+                    typeface = AppFonts.regular
                     textSize = 13f
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                     val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -231,6 +231,7 @@ internal class CalculatorDialogs(
 
         root.addView(btnBar)
 
+        AppFonts.apply(root)
         dialog.setContentView(root)
         dialog.show()
         if (contentView is ScrollView) {

@@ -32,34 +32,30 @@
         android:padding="4dp"
         android:singleLine="true"
         android:minHeight="36dp" />
-        <Button
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.Droidulator.IconButton"
+            app:icon="@drawable/ic_close"
             android:id="@+id/btn_script_cancel"
             android:layout_marginStart="@dimen/toolbar_gap"
             android:contentDescription="@string/ui_text_011"
             android:layout_width="@dimen/toolbar_control_size"
             android:layout_height="@dimen/toolbar_control_size"
-            android:text="@string/btn_clear"
             android:textColor="@color/gruvbox_bg"
             android:backgroundTint="@color/gruvbox_red"
-            android:fontFamily="monospace"
-            android:textSize="14sp"
-            android:textStyle="bold"
             android:padding="0dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:insetLeft="0dp"
             android:insetRight="0dp" />
-        <Button
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.Droidulator.IconButton"
+            app:icon="@drawable/ic_run"
             android:id="@+id/btn_script_run"
             android:contentDescription="@string/ui_text_046"
             android:layout_width="@dimen/toolbar_control_size"
             android:layout_height="@dimen/toolbar_control_size"
-            android:text="▶"
             android:textColor="@color/gruvbox_bg"
             android:backgroundTint="@color/gruvbox_yellow"
-            android:fontFamily="sans-serif"
-            android:textSize="14sp"
-            android:textStyle="bold"
             android:padding="0dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
@@ -118,30 +114,30 @@
         android:paddingBottom="2dp">
 
         <!-- Navigation Arrow Buttons for Code Navigation -->
-        <Button
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.Droidulator.IconButton"
+            app:icon="@drawable/ic_nav_left"
             android:id="@+id/btn_script_nav_left"
             android:contentDescription="@string/access_btn_nav_left"
             android:layout_width="@dimen/toolbar_control_size"
             android:layout_height="match_parent"
-            android:text="@string/ui_text_041"
             android:textColor="@color/gruvbox_bg"
             android:backgroundTint="@color/gruvbox_blue"
-            android:textSize="12sp"
             android:padding="0dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:insetLeft="0dp"
             android:insetRight="0dp" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.Droidulator.IconButton"
+            app:icon="@drawable/ic_nav_right"
             android:id="@+id/btn_script_nav_right"
             android:contentDescription="@string/access_btn_nav_right"
             android:layout_width="@dimen/toolbar_control_size"
             android:layout_height="match_parent"
-            android:text="@string/ui_text_042"
             android:textColor="@color/gruvbox_bg"
             android:backgroundTint="@color/gruvbox_blue"
-            android:textSize="12sp"
             android:padding="0dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
@@ -149,15 +145,15 @@
             android:insetRight="0dp"
             android:layout_marginStart="@dimen/toolbar_gap" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.Droidulator.IconButton"
+            app:icon="@drawable/ic_nav_up"
             android:id="@+id/btn_script_nav_up"
-            android:contentDescription="@string/access_btn_nav_up"
+            android:contentDescription="@string/access_btn_script_nav_up"
             android:layout_width="@dimen/toolbar_control_size"
             android:layout_height="match_parent"
-            android:text="@string/ui_text_043"
             android:textColor="@color/gruvbox_bg"
             android:backgroundTint="@color/gruvbox_purple"
-            android:textSize="12sp"
             android:padding="0dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
@@ -165,15 +161,15 @@
             android:insetRight="0dp"
             android:layout_marginStart="@dimen/toolbar_gap" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.Droidulator.IconButton"
+            app:icon="@drawable/ic_nav_down"
             android:id="@+id/btn_script_nav_down"
-            android:contentDescription="@string/access_btn_nav_down"
+            android:contentDescription="@string/access_btn_script_nav_down"
             android:layout_width="@dimen/toolbar_control_size"
             android:layout_height="match_parent"
-            android:text="@string/ui_text_044"
             android:textColor="@color/gruvbox_bg"
             android:backgroundTint="@color/gruvbox_purple"
-            android:textSize="12sp"
             android:padding="0dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
@@ -209,14 +205,6 @@
             android:insetLeft="0dp"
             android:insetRight="0dp"
             android:layout_marginStart="@dimen/toolbar_gap" />
-
-        <!-- Cancel / Close Button (✕) -->
-
-
-        <!-- Run Script Button (▶ icon only) -->
-
-
-        <!-- Save Script Button (Floppy Disk Icon) -->
 
     </LinearLayout>
 

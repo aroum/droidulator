@@ -247,6 +247,7 @@ internal class ScriptEditor(
             draft.codeCursor = etCode.selectionStart
             onDismiss(dialog)
         }
+        AppFonts.apply(root)
         onOpen(dialog)
         dialog.show()
 
