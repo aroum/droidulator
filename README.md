@@ -90,103 +90,16 @@ Droidulator supports dynamic theme switching via **Settings**:
 
 ### Custom JSON Theme Specification
 
-A custom theme file contains a JSON object with optional `"dark"` and `"light"` sections. Every color is defined as a hexadecimal RGB/RGBA string (e.g., `"#282828"`).
+A theme file has a `dark` palette, a `light` palette, or both. Each supplied
+palette defines exactly 16 ANSI slots as `#RRGGBB` strings. Missing modes use
+the built-in palette. Import [Gruvbox ANSI](docs/gruvbox-ansi.json) from
+**Settings → Load JSON Theme** to try the format.
 
-#### Theme JSON Schema
-
-```json
-{
-  "dark": {
-    "bg": "#282828",
-    "bg_soft": "#3C3836",
-    "bg_card": "#3C3836",
-    "bg_dark_text": "#282828",
-    "btn_text": "#282828",
-    "fg_text": "#EBDBB2",
-    "fg_dim": "#A89984",
-    "fg_inverted": "#282828",
-    "border_color": "#504945",
-    "aqua": "#689D6A",
-    "green": "#8EC07C",
-    "yellow": "#FABD2F",
-    "yellow_dark": "#D79921",
-    "orange": "#FE8019",
-    "orange_dark": "#D65D0E",
-    "red": "#FB4934",
-    "purple": "#D3869B",
-    "blue": "#83A598",
-    "rainbow_0": "#FABD2F",
-    "rainbow_1": "#FE8019",
-    "rainbow_2": "#FB4934",
-    "rainbow_3": "#D3869B",
-    "rainbow_4": "#83A598",
-    "rainbow_5": "#8EC07C",
-    "rainbow_6": "#B8BB26"
-  },
-  "light": {
-    "bg": "#FBF1C7",
-    "bg_soft": "#EBDBB2",
-    "bg_card": "#EBDBB2",
-    "bg_dark_text": "#282828",
-    "btn_text": "#282828",
-    "fg_text": "#3C3836",
-    "fg_dim": "#7C6F64",
-    "fg_inverted": "#FBF1C7",
-    "border_color": "#A89984",
-    "aqua": "#427B58",
-    "green": "#98971A",
-    "yellow": "#B57614",
-    "yellow_dark": "#B57614",
-    "orange": "#AF3A03",
-    "orange_dark": "#AF3A03",
-    "red": "#9D0006",
-    "purple": "#8F3F71",
-    "blue": "#076678",
-    "rainbow_0": "#B57614",
-    "rainbow_1": "#AF3A03",
-    "rainbow_2": "#9D0006",
-    "rainbow_3": "#8F3F71",
-    "rainbow_4": "#076678",
-    "rainbow_5": "#427B58",
-    "rainbow_6": "#79740E"
-  }
-}
-```
-
-### Example Custom Theme (Tokyo Night Style)
-
-Save the snippet below as `tokyo_night.json` and load it via **Settings $\rightarrow$ Load JSON Theme**:
-
-```json
-{
-  "dark": {
-    "bg": "#1a1b26",
-    "bg_soft": "#24283b",
-    "bg_card": "#24283b",
-    "bg_dark_text": "#1a1b26",
-    "fg_text": "#c0caf5",
-    "fg_dim": "#565f89",
-    "fg_inverted": "#1a1b26",
-    "border_color": "#414868",
-    "aqua": "#7dcfff",
-    "green": "#9ece6a",
-    "yellow": "#e0af68",
-    "yellow_dark": "#e0af68",
-    "orange": "#ff9e64",
-    "orange_dark": "#ff9e64",
-    "red": "#f7768e",
-    "purple": "#bb9af7",
-    "blue": "#7aa2f7",
-    "rainbow_0": "#e0af68",
-    "rainbow_1": "#ff9e64",
-    "rainbow_2": "#f7768e",
-    "rainbow_3": "#bb9af7",
-    "rainbow_4": "#7aa2f7",
-    "rainbow_5": "#7dcfff",
-    "rainbow_6": "#9ece6a"
-  }
-}
-```
+The built-in theme uses the same Gruvbox terminal colors. Slot names follow
+ANSI order. In Gruvbox, `black` is the main background and `bright_white` is
+the main foreground in both modes. Droidulator derives surfaces, borders,
+and its orange accent from the palette and chooses button label colors
+based on the contrast with each button's fill.
 
 ---
 
