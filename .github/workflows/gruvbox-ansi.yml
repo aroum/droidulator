@@ -1,4 +1,4 @@
-name: Gruvbox ANSI Debug APK
+name: Gruvbox ANSI Release APK
 
 on:
   push:
@@ -10,6 +10,9 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v6
         with:
@@ -24,10 +27,60 @@ jobs:
           packages: >-
             platforms;android-36 build-tools;35.0.0
             cmake;3.22.1 ndk;27.0.12077973
-      - name: Run unit tests and build debug APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
+      - name: Prepare release version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          reference="$RUNNER_TEMP/droidulator-reference.apk"
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*-arm64-v8a.apk' --output "$reference"
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          badging=$("$aapt" dump badging "$reference")
+          version=$(sed -n "s/^package: .*versionCode='\([0-9][0-9]*\)'.*/\1/p" <<< "$badging")
+          [[ "$version" =~ ^[0-9]+$ ]]
+          echo "VERSION_CODE=$((version + 1))" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$(date -u +%y.%m.%d)-gruvbox-ansi" >> "$GITHUB_ENV"
+      - name: Run unit tests and build signed release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          umask 077
+          export RELEASE_KEYSTORE_PATH="$RUNNER_TEMP/droidulator-release.jks"
+          trap 'rm -f "$RELEASE_KEYSTORE_PATH"' EXIT
+          : "${KEYSTORE_BASE64:?Release keystore is missing}"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RELEASE_KEYSTORE_PATH"
+          unset KEYSTORE_BASE64
+          ./gradlew :app:testReleaseUnitTest :app:assembleRelease --stacktrace
+      - name: Verify APK can replace the published release
+        run: |
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          reference="$RUNNER_TEMP/droidulator-reference.apk"
+          apks=(app/build/outputs/apk/release/*-arm64-v8a-release.apk)
+          [[ ${#apks[@]} == 1 && -f "${apks[0]}" ]]
+
+          signer() {
+            "$tools/apksigner" verify --print-certs "$1" |
+              sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p'
+          }
+
+          old_signer=$(signer "$reference")
+          new_signer=$(signer "${apks[0]}")
+          if [[ -z "$old_signer" || "$old_signer" != "$new_signer" ]]; then
+            echo "::error::The APK signing certificate differs from the published release."
+            exit 1
+          fi
+
+          old_badging=$("$tools/aapt" dump badging "$reference")
+          new_badging=$("$tools/aapt" dump badging "${apks[0]}")
+          old_package=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$old_badging")
+          new_package=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$new_badging")
+          new_version=$(sed -n "s/^package: .*versionCode='\([0-9][0-9]*\)'.*/\1/p" <<< "$new_badging")
+          [[ -n "$old_package" && "$old_package" == "$new_package" && "$new_version" == "$VERSION_CODE" ]]
+          mv "${apks[0]}" app/build/outputs/apk/release/droidulator-gruvbox-ansi-arm64-v8a.apk
       - uses: actions/upload-artifact@v6
         with:
-          name: droidulator-gruvbox-ansi-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: droidulator-gruvbox-ansi-release
+          path: app/build/outputs/apk/release/droidulator-gruvbox-ansi-arm64-v8a.apk
           if-no-files-found: error
