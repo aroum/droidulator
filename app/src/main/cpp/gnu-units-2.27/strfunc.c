@@ -106,4 +106,4 @@ strspn(char *s, char *accept)
   return count;
 }
 
-#endif NO_STRSPN
+#endif /* NO_STRSPN */
