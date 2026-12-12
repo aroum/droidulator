@@ -1391,7 +1391,7 @@ newfunction(char *unitname, char *unitdef, int *count,
   for(i=0;i<MAX_FUNC_PARAMS;i++){
     forward_dim[i]=NULL;
     init_interval(domain+i);
-    params[i] = '\0';
+    params[i] = NULL;
   }
   inverse_dim = NULL;
   init_interval(&range);
@@ -2429,7 +2429,7 @@ moveproduct(char *product[], char *tomove[])
        return E_PRODOVERFLOW;
      }
      if (!*dest)
-        *(dest + 1) = '\0';
+        *(dest + 1) = NULL;
      *dest = *src;
      *src=NULLUNIT;
    }
@@ -2821,7 +2821,7 @@ subunitroot(int n,char *current[], char *out[])
     }
     current=ptr;
   }
-  *out = '\0';
+  *out = NULL;
   return 0;
 }
 
@@ -6608,8 +6608,10 @@ check_yn_choices(char *tag, char *valstr, int *flag)
 
     len = strlen(valstr);
     p = valstr;
-    while (*p)
-        *p++ = tolower(*p);
+    while (*p) {
+        *p = tolower((unsigned char)*p);
+        p++;
+    }
 
     /* accept yes/no, true/false, 1/0 */
     if (equalnv(valstr, YES_STR, 1, len) || equal(valstr, "1"))
