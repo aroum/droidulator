@@ -42,6 +42,7 @@
         <item name="android:windowBackground">@color/gruvbox_bg</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowFullscreen">false</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
         <item name="android:statusBarColor">@color/gruvbox_bg_soft</item>
     </style>
 </resources>

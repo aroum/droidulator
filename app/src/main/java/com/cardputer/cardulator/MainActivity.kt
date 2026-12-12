@@ -1304,10 +1304,7 @@ class MainActivity : AppCompatActivity() {
         mainRoot.setBackgroundColor(bgColor)
         topHeaderBar.background = rounded(bgSoftColor)
         window?.let { activityWindow ->
-            if (android.os.Build.VERSION.SDK_INT < 35) {
-                activityWindow.statusBarColor = bgColor
-                activityWindow.navigationBarColor = bgColor
-            }
+            activityWindow.applyLegacyBarColors(bgColor, includeNavigationBar = true)
             val controller = androidx.core.view.WindowCompat.getInsetsController(activityWindow, activityWindow.decorView)
             val lightBars = androidx.core.graphics.ColorUtils.calculateLuminance(bgColor) > 0.5
             controller.isAppearanceLightStatusBars = lightBars

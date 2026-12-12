@@ -253,9 +253,8 @@ internal class ScriptEditor(
 
         dialog.window?.apply {
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             setBackgroundDrawable(ColorDrawable(bgColor))
-            if (android.os.Build.VERSION.SDK_INT < 35) statusBarColor = bgColor
+            applyLegacyBarColors(bgColor)
             val controller = androidx.core.view.WindowCompat.getInsetsController(this, decorView)
             controller.isAppearanceLightStatusBars = androidx.core.graphics.ColorUtils.calculateLuminance(bgColor) > 0.5
             controller.isAppearanceLightNavigationBars = androidx.core.graphics.ColorUtils.calculateLuminance(bgColor) > 0.5

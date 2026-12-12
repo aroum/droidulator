@@ -153,7 +153,7 @@ internal class CalculatorDialogs(
             setBackgroundDrawable(dialogDrawable)
             setDimAmount(0.6f)
             addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            if (android.os.Build.VERSION.SDK_INT < 35) statusBarColor = bgSoft
+            applyLegacyBarColors(bgSoft)
             val controller = androidx.core.view.WindowCompat.getInsetsController(this, decorView)
             controller.isAppearanceLightStatusBars = androidx.core.graphics.ColorUtils.calculateLuminance(bgSoft) > 0.5
         }
