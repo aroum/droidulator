@@ -400,8 +400,8 @@ static expression::ArithmeticExpression::CustomFunction lookupInheritedBuiltin(s
             expression::ArithmeticExpression::CustomFunction result{arity,
                 [function](const std::vector<double>& values, std::string& error) {
                     std::array<double, arity> arguments;
-                    arguments.fill(std::numeric_limits<double>::quiet_NaN());
-                    std::copy(values.begin(), values.end(), arguments.begin());
+                    for (size_t i = 0; i < arity; ++i)
+                        arguments[i] = i < values.size() ? values[i] : std::numeric_limits<double>::quiet_NaN();
                     try { return std::apply(function, arguments); }
                     catch (const std::exception& failure) {
                         error = failure.what();
