@@ -55,7 +55,6 @@
     <string name="ui_text_030" formatted="false">Light</string>
     <string name="ui_text_031" formatted="false">Import / Export:</string>
     <string name="ui_text_032" formatted="false">Load JSON Themes</string>
-    <string name="ui_text_033" formatted="false">Use Gruvbox</string>
     <string name="ui_text_034" formatted="false">Display &amp; Input Preferences:</string>
     <string name="ui_text_035" formatted="false">Hide Welcome Message on Start</string>
     <string name="ui_text_036" formatted="false">Auto-Pair Brackets &amp; Quotes (( ), [ ], { }, \" \")</string>
@@ -119,8 +118,12 @@
     <string name="custom_font_current">Font: %1$s</string>
     <string name="custom_font_hint">TTF/OTF, including Nerd Fonts. Up to 32 fonts, 16 MiB each. Monospaced fonts are recommended for code.</string>
     <string name="load_custom_font">Load Font</string>
-    <string name="reset_custom_font">Use Default</string>
     <string name="font_import_failed">Could not load this font. Choose a valid TTF or OTF file up to 16 MiB. The previous font has been kept.</string>
+    <string name="theme_section">Theme</string>
+    <string name="theme_mode">Theme mode</string>
+    <string name="delete_custom_theme">Delete Selected Theme</string>
+    <string name="delete_theme_title">Delete theme</string>
+    <string name="delete_theme_confirm">Remove %1$s from the theme library? The built-in Gruvbox theme will be selected.</string>
     <string name="theme_choice">Theme palette</string>
     <string name="built_in_theme">Gruvbox (built-in)</string>
     <string name="font_choice">Font</string>
@@ -129,6 +132,7 @@
     <string name="delete_font_confirm">Remove %1$s from the font library? The default font will be selected.</string>
     <string name="export_backup">Export Backup</string>
     <string name="import_backup">Import Backup</string>
+    <string name="backup_section">Backup and Restore</string>
     <string name="backup_contents">Settings, themes, fonts, variables, constants, formulas, functions, scripts, REPL history and plots.</string>
     <string name="backup_import_title">Restore backup</string>
     <string name="backup_import_confirm">This replaces calculator data, history and settings. Fonts from the backup are added to your existing collection.</string>

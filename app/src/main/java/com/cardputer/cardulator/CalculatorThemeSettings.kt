@@ -39,6 +39,8 @@ internal class CalculatorThemeSettings(private val context: Context) {
 
     fun select(position: Int) = save(library.copy(selected = position))
 
+    fun deleteSelected() = save(library.removeSelected())
+
     fun importThemes(uris: List<Uri>) {
         require(uris.size in 1..ThemeLibrary.MAX_THEMES)
         val entries = uris.map { uri ->

@@ -104,7 +104,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var spinnerThemeMode: Spinner
     private lateinit var spinnerTheme: Spinner
     private lateinit var btnLoadCustomTheme: Button
-    private lateinit var btnResetCustomTheme: Button
+    private lateinit var btnDeleteCustomTheme: Button
     private lateinit var btnSettingsEnterAction: CheckBox
     private lateinit var btnSettingsClearHistory: Button
     private lateinit var cbDigitGrouping: CheckBox
@@ -275,7 +275,7 @@ class MainActivity : AppCompatActivity() {
         spinnerThemeMode = findViewById(R.id.spinner_theme_mode)
         spinnerTheme = findViewById(R.id.spinner_theme)
         btnLoadCustomTheme = findViewById(R.id.btn_load_custom_theme)
-        btnResetCustomTheme = findViewById(R.id.btn_reset_custom_theme)
+        btnDeleteCustomTheme = findViewById(R.id.btn_delete_custom_theme)
         btnSettingsEnterAction = findViewById(R.id.btn_settings_enter_action)
         btnSettingsClearHistory = findViewById(R.id.btn_settings_clear_history)
         cbDigitGrouping = findViewById(R.id.cb_digit_grouping)
@@ -332,13 +332,13 @@ class MainActivity : AppCompatActivity() {
             applyAppFont()
         }
         session.fontBusy.observe(this) { busy ->
-            for (id in listOf(R.id.btn_load_custom_font, R.id.btn_reset_custom_font,
+            for (id in listOf(R.id.btn_load_custom_font,
                 R.id.btn_export_backup, R.id.btn_import_backup)) findViewById<View>(id).isEnabled = !busy
             spinnerFont.isEnabled = !busy
             spinnerThemeMode.isEnabled = !busy
             spinnerTheme.isEnabled = !busy
             btnLoadCustomTheme.isEnabled = !busy
-            btnResetCustomTheme.isEnabled = !busy && themeSettings.library.selected != 0
+            btnDeleteCustomTheme.isEnabled = !busy && themeSettings.library.selected != 0
             findViewById<View>(R.id.btn_delete_custom_font).isEnabled = !busy && session.fontSelection.value?.name != null
         }
         session.fontResult.observe(this) { event ->
@@ -822,10 +822,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btn_load_custom_font).setOnClickListener {
             customFontLauncher.launch("*/*")
         }
-        findViewById<View>(R.id.btn_reset_custom_font).setOnClickListener {
-            session.chooseFont(applicationContext, FontLibrary.DEFAULT)
-        }
-
         findViewById<View>(R.id.btn_delete_custom_font).setOnClickListener {
             val selected = session.fontSelection.value ?: return@setOnClickListener
             if (selected.id == FontLibrary.DEFAULT) return@setOnClickListener
@@ -845,9 +841,16 @@ class MainActivity : AppCompatActivity() {
             openCustomThemeFilePicker()
         }
 
-        btnResetCustomTheme.setOnClickListener {
-            selectTheme(0)
-            spinnerTheme.setSelection(0)
+        btnDeleteCustomTheme.setOnClickListener {
+            val selected = themeSettings.library.active ?: return@setOnClickListener
+            val message = TextView(this).apply { text = getString(R.string.delete_theme_confirm, selected.name) }
+            dialogs.show(getString(R.string.delete_theme_title), message, positiveText = getString(R.string.action_delete)) {
+                if (themeSettings.library.active == selected && session.fontBusy.value != true) {
+                    themeSettings.deleteSelected()
+                    updateThemeChoices()
+                    applyTheme()
+                }
+            }
         }
     }
 
@@ -1256,12 +1259,12 @@ class MainActivity : AppCompatActivity() {
         }
         spinnerTheme.adapter = spinnerAdapter(labels.toTypedArray(), spinnerTheme)
         spinnerTheme.setSelection(state.selected)
-        btnResetCustomTheme.isEnabled = state.selected != 0 && session.fontBusy.value != true
+        btnDeleteCustomTheme.isEnabled = state.selected != 0 && session.fontBusy.value != true
     }
 
     private fun selectTheme(position: Int) {
         themeSettings.select(position)
-        btnResetCustomTheme.isEnabled = position != 0
+        btnDeleteCustomTheme.isEnabled = position != 0
         applyTheme()
     }
 
@@ -1317,6 +1320,7 @@ class MainActivity : AppCompatActivity() {
             btnTab to ThemePalette.yellow, btnClear to ThemePalette.red,
             btnEnter to ThemePalette.green,
             btnLoadCustomTheme to ThemePalette.aqua,
+            btnDeleteCustomTheme to ThemePalette.red,
             findViewById<Button>(R.id.btn_load_custom_font) to ThemePalette.aqua,
             findViewById<Button>(R.id.btn_delete_custom_font) to ThemePalette.red,
             findViewById<Button>(R.id.btn_export_backup) to ThemePalette.aqua,
@@ -1371,15 +1375,11 @@ class MainActivity : AppCompatActivity() {
             control.buttonTintList = settingsTint
         }
 
+        findViewById<TextView>(R.id.tv_theme_mode).setTextColor(fgDimColor)
+        findViewById<TextView>(R.id.tv_backup_title).setTextColor(fgColor)
         findViewById<TextView>(R.id.tv_backup_hint).setTextColor(fgDimColor)
         findViewById<TextView>(R.id.tv_custom_font).setTextColor(fgColor)
         findViewById<TextView>(R.id.tv_custom_font_hint).setTextColor(fgDimColor)
-        findViewById<Button>(R.id.btn_reset_custom_font).apply {
-            setTextColor(fgColor)
-            backgroundTintList = ColorStateList.valueOf(bgSoftColor)
-        }
-        btnResetCustomTheme.setTextColor(fgColor)
-        btnResetCustomTheme.backgroundTintList = ColorStateList.valueOf(bgSoftColor)
 
         // Input Field & Keyboard Bar
         etInput.background = rounded(bgSoftColor)

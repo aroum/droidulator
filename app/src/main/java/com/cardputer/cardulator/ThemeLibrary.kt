@@ -25,6 +25,11 @@ internal object ThemeLibrary {
 
         val active get() = entries.getOrNull(selected - 1)
 
+        fun removeSelected(): State {
+            require(selected > 0)
+            return State(entries.filterIndexed { index, _ -> index != selected - 1 })
+        }
+
         fun add(imports: List<Entry>): State {
             require(imports.isNotEmpty())
             val merged = (entries + imports).distinct()

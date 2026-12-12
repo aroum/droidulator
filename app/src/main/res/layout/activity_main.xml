@@ -202,22 +202,32 @@
                 android:id="@+id/tv_settings_section_theme"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/ui_text_027"
+                android:text="@string/theme_section"
                 android:textColor="@color/gruvbox_fg"
                 android:fontFamily="monospace"
                 android:textSize="14sp"
                 android:layout_marginBottom="4dp" />
 
+            <TextView
+                android:id="@+id/tv_theme_mode"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/theme_mode"
+                android:textColor="@color/gruvbox_fg_dim"
+                android:fontFamily="monospace"
+                android:textSize="12sp"
+                android:layout_marginBottom="4dp" />
+
             <Spinner
                 android:id="@+id/spinner_theme_mode"
-                android:contentDescription="@string/ui_text_027"
+                android:contentDescription="@string/theme_mode"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/toolbar_control_size"
                 android:spinnerMode="dropdown"
                 android:background="@null"
                 android:saveEnabled="false"
                 android:padding="0dp"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="8dp" />
 
             <TextView
                 android:id="@+id/tv_settings_section_custom_theme"
@@ -260,36 +270,16 @@
                     android:layout_marginEnd="6dp" />
 
                 <Button
-                    android:id="@+id/btn_reset_custom_theme"
+                    android:id="@+id/btn_delete_custom_theme"
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="@string/ui_text_033"
-                    android:textColor="@color/gruvbox_fg"
-                    android:backgroundTint="@color/gruvbox_bg_soft"
+                    android:text="@string/delete_custom_theme"
+                    android:textColor="@color/gruvbox_bg"
+                    android:backgroundTint="@color/gruvbox_red"
                     android:fontFamily="monospace"
                     android:textSize="12sp"
                     android:textStyle="bold" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tv_backup_hint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/backup_contents"
-                android:fontFamily="monospace"
-                android:textSize="12sp"
-                android:layout_marginBottom="4dp" />
-
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:layout_marginBottom="12dp">
-                <Button android:id="@+id/btn_export_backup" android:layout_width="0dp"
-                    android:layout_height="40dp" android:layout_weight="1"
-                    android:text="@string/export_backup" android:textSize="12sp"
-                    android:layout_marginEnd="6dp" />
-                <Button android:id="@+id/btn_import_backup" android:layout_width="0dp"
-                    android:layout_height="40dp" android:layout_weight="1"
-                    android:text="@string/import_backup" android:textSize="12sp" />
             </LinearLayout>
 
             <TextView
@@ -340,23 +330,47 @@
                     android:layout_marginEnd="6dp" />
 
                 <Button
-                    android:id="@+id/btn_reset_custom_font"
+                    android:id="@+id/btn_delete_custom_font"
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:text="@string/reset_custom_font"
+                    android:text="@string/delete_custom_font"
+                    android:textColor="@color/gruvbox_bg"
+                    android:backgroundTint="@color/gruvbox_red"
                     android:fontFamily="monospace"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <Button
-                android:id="@+id/btn_delete_custom_font"
+            <TextView
+                android:id="@+id/tv_backup_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/backup_section"
+                android:textColor="@color/gruvbox_fg"
+                android:fontFamily="monospace"
+                android:textSize="14sp"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/tv_backup_hint"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:text="@string/delete_custom_font"
+                android:layout_height="wrap_content"
+                android:text="@string/backup_contents"
+                android:fontFamily="monospace"
                 android:textSize="12sp"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="4dp" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginBottom="16dp">
+                <Button android:id="@+id/btn_export_backup" android:layout_width="0dp"
+                    android:layout_height="40dp" android:layout_weight="1"
+                    android:text="@string/export_backup" android:textSize="12sp"
+                    android:layout_marginEnd="6dp" />
+                <Button android:id="@+id/btn_import_backup" android:layout_width="0dp"
+                    android:layout_height="40dp" android:layout_weight="1"
+                    android:text="@string/import_backup" android:textSize="12sp" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tv_settings_section_display"

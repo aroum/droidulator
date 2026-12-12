@@ -1,6 +1,6 @@
 # Backups and custom fonts
 
-Open **Settings → Import / Export** to export or restore a Droidulator ZIP backup.
+Open **Settings → Backup and Restore** to export or restore a Droidulator ZIP backup.
 
 A backup includes variables, constants, formulas, functions, scripts, numbered results,
 REPL command and display history, the current REPL input, plot data and limits,
@@ -16,6 +16,7 @@ data. This format is specific to Droidulator and is not an irbit backup format.
 
 Use **Load JSON Themes** to import ANSI palettes and **Theme palette** to switch
 between them by name. The separate theme mode selector chooses Auto, Dark or Light.
+**Delete Selected Theme** removes the active imported theme and selects built-in Gruvbox.
 Backups restore the entire saved theme collection and selection.
 
 ## Fonts
@@ -26,8 +27,8 @@ glyphs; a glyph must be included in the selected font to render as intended. Int
 icons use vector drawables independently of the text font.
 
 The library supports up to 32 distinct fonts, 16 MiB per file and 256 MiB total.
-Identical files are deduplicated. **Use Default** retains the imported collection;
-**Delete Selected Font** removes that font and selects the default. Monospaced fonts
+Identical files are deduplicated. Select **Default monospace** in the font list to keep
+all imports, or use **Delete Selected Font** to remove the active imported font. Monospaced fonts
 are recommended for code and aligned numerical output.
 
 Font files are copied into app storage, so the original document does not need to
