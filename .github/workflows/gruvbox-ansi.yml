@@ -1,0 +1,30 @@
+name: Gruvbox ANSI Debug APK
+
+on:
+  push:
+    branches: [gruvbox-ansi-16]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '17'
+      - name: Install Android build dependencies
+        run: sdkmanager "platforms;android-36" "cmake;3.22.1"
+      - name: Run unit tests and build debug APK
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v6
+        with:
+          name: droidulator-gruvbox-ansi-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
