@@ -101,11 +101,16 @@ internal class ScriptEditor(
             highlighter.apply(etCode.editableText)
         }
 
-        val btnFg = ThemePalette.btnText
+        fun Button.applyAccent(fill: Int) {
+            val foreground = ThemePalette.textOn(fill)
+            backgroundTintList = ColorStateList.valueOf(fill)
+            setTextColor(foreground)
+            (this as? com.google.android.material.button.MaterialButton)?.iconTint =
+                ColorStateList.valueOf(foreground)
+        }
 
         btnNavLeft.apply {
-            backgroundTintList = ColorStateList.valueOf(ThemePalette.blue)
-            setTextColor(btnFg)
+            applyAccent(ThemePalette.blue)
             setToolbarClickListener {
                 val sel = etCode.selectionStart
                 if (sel > 0) etCode.setSelection(sel - 1)
@@ -114,8 +119,7 @@ internal class ScriptEditor(
         }
 
         btnNavRight.apply {
-            backgroundTintList = ColorStateList.valueOf(ThemePalette.blue)
-            setTextColor(btnFg)
+            applyAccent(ThemePalette.blue)
             setToolbarClickListener {
                 val sel = etCode.selectionStart
                 if (sel < etCode.text.length) etCode.setSelection(sel + 1)
@@ -124,8 +128,7 @@ internal class ScriptEditor(
         }
 
         btnNavUp.apply {
-            backgroundTintList = ColorStateList.valueOf(ThemePalette.purple)
-            setTextColor(btnFg)
+            applyAccent(ThemePalette.purple)
             setToolbarClickListener {
                 val layout = etCode.layout
                 if (layout != null) {
@@ -144,8 +147,7 @@ internal class ScriptEditor(
         }
 
         btnNavDown.apply {
-            backgroundTintList = ColorStateList.valueOf(ThemePalette.purple)
-            setTextColor(btnFg)
+            applyAccent(ThemePalette.purple)
             setToolbarClickListener {
                 val layout = etCode.layout
                 if (layout != null) {
@@ -164,15 +166,12 @@ internal class ScriptEditor(
         }
 
         btnCancel.apply {
-            backgroundTintList = ColorStateList.valueOf(ThemePalette.red)
-            setTextColor(btnFg)
+            applyAccent(ThemePalette.red)
             setToolbarClickListener { dialog.dismiss() }
         }
 
         btnTab.apply {
-            backgroundTintList = ColorStateList.valueOf(ThemePalette.yellow)
-            setTextColor(btnFg)
-            iconTint = ColorStateList.valueOf(btnFg)
+            applyAccent(ThemePalette.yellow)
             setToolbarClickListener {
                 if (session.commandRunning) return@setToolbarClickListener
                 selectAutocompleteEditor(etCode)
@@ -216,8 +215,7 @@ internal class ScriptEditor(
         }
 
         btnRun.apply {
-            backgroundTintList = ColorStateList.valueOf(ThemePalette.yellow)
-            setTextColor(btnFg)
+            applyAccent(ThemePalette.yellow)
             setToolbarClickListener {
                 if (session.commandRunning) return@setToolbarClickListener
                 val newName = etName.text.toString().trim()
@@ -231,8 +229,7 @@ internal class ScriptEditor(
         }
 
         btnSave.apply {
-            backgroundTintList = ColorStateList.valueOf(btnAqua)
-            iconTint = ColorStateList.valueOf(btnFg)
+            applyAccent(btnAqua)
             setToolbarClickListener {
                 if (session.commandRunning) return@setToolbarClickListener
                 val newName = etName.text.toString().trim()

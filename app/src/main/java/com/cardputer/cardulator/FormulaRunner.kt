@@ -128,7 +128,7 @@ internal class FormulaRunner(
 
         val btnExport = Button(activity).apply {
             text = activity.getString(R.string.ui_text_014)
-            setTextColor(ThemePalette.fgInverted)
+            setTextColor(ThemePalette.textOn(ThemePalette.aqua))
             backgroundTintList = ColorStateList.valueOf(ThemePalette.aqua)
             typeface = android.graphics.Typeface.MONOSPACE
             textSize = 13f

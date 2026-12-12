@@ -53,7 +53,7 @@ internal class CalculatorMenuCards(private val context: Context) {
                 iconSize = dp(20)
                 iconPadding = 0
                 iconGravity = com.google.android.material.button.MaterialButton.ICON_GRAVITY_TEXT_START
-                iconTint = ColorStateList.valueOf(ThemePalette.bgDarkText)
+                iconTint = ColorStateList.valueOf(ThemePalette.textOn(color))
                 backgroundTintList = ColorStateList.valueOf(color)
                 cornerRadius = dp(8)
                 setPadding(0, 0, 0, 0)

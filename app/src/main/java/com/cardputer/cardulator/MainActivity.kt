@@ -368,8 +368,9 @@ class MainActivity : AppCompatActivity() {
                 setSingleLine()
                 setPadding(dp(4), dp(8), dp(4), dp(8))
                 val selected = popup && position == spinner.selectedItemPosition
-                setTextColor(if (selected || !popup) ThemePalette.btnText else spinnerColor(spinner))
-                if (selected) background = rounded(spinnerColor(spinner))
+                val fill = spinnerColor(spinner)
+                setTextColor(if (selected || !popup) ThemePalette.textOn(fill) else fill)
+                if (selected) background = rounded(fill)
             }
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View = row(position, false)
             override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View = row(position, true)
@@ -1174,8 +1175,8 @@ class MainActivity : AppCompatActivity() {
             btnLoadCustomTheme to ThemePalette.aqua,
             btnSettingsClearHistory to ThemePalette.red
         )
-        val btnFg = ThemePalette.btnText
         for ((button, color) in themedButtons) {
+            val btnFg = ThemePalette.textOn(color)
             button.backgroundTintList = ColorStateList.valueOf(color)
             button.setTextColor(btnFg)
             (button as? com.google.android.material.button.MaterialButton)?.iconTint = ColorStateList.valueOf(btnFg)
@@ -1192,7 +1193,7 @@ class MainActivity : AppCompatActivity() {
         scrollView.setBackgroundColor(bgColor)
         tvOutput.setTextColor(fgColor)
         tvMode.background = rounded(ThemePalette.yellow)
-        tvMode.setTextColor(ThemePalette.btnText)
+        tvMode.setTextColor(ThemePalette.textOn(ThemePalette.yellow))
         tvMode.typeface = android.graphics.Typeface.MONOSPACE
         tvMode.textSize = 13f
         searchField.apply {
@@ -1203,7 +1204,7 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<com.google.android.material.button.MaterialButton>(R.id.search_toggle).apply {
             backgroundTintList = ColorStateList.valueOf(ThemePalette.aqua)
-            iconTint = ColorStateList.valueOf(ThemePalette.btnText)
+            iconTint = ColorStateList.valueOf(ThemePalette.textOn(ThemePalette.aqua))
         }
         scrollSettings.setBackgroundColor(bgColor)
         scrollItems.setBackgroundColor(bgColor)

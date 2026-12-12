@@ -211,7 +211,7 @@ internal class CalculatorDialogs(
             if (positiveText != null) {
                 val btnOk = Button(activity).apply {
                     text = positiveText
-                    setTextColor(ThemePalette.fgInverted)
+                    setTextColor(ThemePalette.textOn(btnAqua))
                     backgroundTintList = ColorStateList.valueOf(btnAqua)
                     typeface = android.graphics.Typeface.MONOSPACE
                     textSize = 13f
