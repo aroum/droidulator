@@ -42,7 +42,7 @@ internal class FontLibrary(private val directory: File, private val validateFont
         for ((source, name) in sources) {
             checkFont(source)
             val id = digest(source)
-            if (entries.none { it.id == id }) entries += Entry(id, cleanName(name))
+            if (entries.none { it.id == id }) entries += Entry(id, cleanName(FontFileFormat.displayName(source) ?: name))
             files[id] = source
             active = id
         }

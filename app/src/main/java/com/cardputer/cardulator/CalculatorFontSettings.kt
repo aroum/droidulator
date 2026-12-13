@@ -33,9 +33,13 @@ internal class CalculatorFontSettings(private val context: Context) {
     }
 
     private fun selection(state: FontLibrary.State): Selection {
-        val entry = state.entries.firstOrNull { it.id == state.active }
+        val entries = state.entries.map { entry ->
+            val name = FontFileFormat.displayName(library.file(entry.id))
+            if (name == null) entry else entry.copy(name = name)
+        }
+        val entry = entries.firstOrNull { it.id == state.active }
         return Selection(if (entry == null) Typeface.MONOSPACE else decode(library.file(entry.id)),
-            entry?.name, state.active, state.entries)
+            entry?.name, state.active, entries)
     }
 
     fun restore(): Selection {
