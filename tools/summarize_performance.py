@@ -57,7 +57,8 @@ def summarize(source: Path, destination: Path) -> bool:
                         lines.append(f"- **{metric}** — " + "; ".join(stats))
             valid &= measurements > 0
             lines.append("")
-    missing = SCENARIOS - scenarios
+    expected_scenarios = {"coldStartup"} if os.environ.get("PERFORMANCE_STARTUP_ONLY") == "true" else SCENARIOS
+    missing = expected_scenarios - scenarios
     traces = list(source.rglob("*.perfetto-trace"))
     if missing:
         lines += ["Missing scenarios: " + ", ".join(sorted(missing)), ""]

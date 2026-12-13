@@ -37,7 +37,7 @@ collect() {
 }
 trap collect EXIT
 
-if [[ "$r8" == false ]]; then
+if [[ "$r8" == false && "${PERFORMANCE_STARTUP_ONLY:-false}" != true ]]; then
 # Check incremental/full color equivalence on the same isolated benchmark package
 # before measuring it. The class filter belongs only to this invocation.
 ./gradlew :app:testBenchmarkUnitTest :app:connectedBenchmarkAndroidTest \
@@ -57,10 +57,15 @@ assert not any(cases[0].find(tag) is not None for tag in ('failure', 'error', 's
 PY
 fi
 
+scenario_args=()
+if [[ "${PERFORMANCE_STARTUP_ONLY:-false}" == true ]]; then
+  scenario_args+=('-Pandroid.testInstrumentationRunnerArguments.class=com.cardputer.cardulator.benchmarks.PerformanceBenchmark#coldStartup')
+fi
+
 # Suppress only the expected emulator warning. Debuggable/not-profileable errors remain fatal.
 ./gradlew :macrobenchmark:connectedBenchmarkAndroidTest \
   -PperformanceBenchmarks=true -PtestAbi=x86_64 -PbenchmarkR8="$r8" \
   -Pandroid.testInstrumentationRunnerArguments.ephemeralDevice=true \
   -Pandroid.testInstrumentationRunnerArguments.performanceIterations="$PERFORMANCE_ITERATIONS" \
   -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR \
-  --max-workers=2 --stacktrace 2>&1 | tee "$artifacts/gradle.log"
+  "${scenario_args[@]}" --max-workers=2 --stacktrace 2>&1 | tee "$artifacts/gradle.log"

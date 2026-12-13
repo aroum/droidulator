@@ -11,12 +11,19 @@ on:
         description: Compare baseline and R8 on the same emulator
         type: boolean
         default: false
+      startup_only:
+        description: Measure only cold startup
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       iterations:
         type: number
         default: 3
       compare_r8:
+        type: boolean
+        default: false
+      startup_only:
         type: boolean
         default: false
 
@@ -53,6 +60,7 @@ jobs:
         env:
           PERFORMANCE_ITERATIONS: ${{ inputs.iterations }}
           COMPARE_R8: ${{ inputs.compare_r8 }}
+          PERFORMANCE_STARTUP_ONLY: ${{ inputs.startup_only }}
         with:
           api-level: 36
           target: google_apis
@@ -65,6 +73,7 @@ jobs:
         if: always()
         env:
           COMPARE_R8: ${{ inputs.compare_r8 }}
+          PERFORMANCE_STARTUP_ONLY: ${{ inputs.startup_only }}
         run: |
           set -euo pipefail
           if [[ "$COMPARE_R8" == true ]]; then
