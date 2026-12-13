@@ -19,7 +19,7 @@ jobs:
         with:
           java-version: '17'
           distribution: zulu
-          ndk-version: '27.0.12077973'
+          ndk-version: '30.0.16248370'
       - run: ./gradlew :app:assembleDebug --stacktrace
       - id: apk
         uses: ./shared/android-common/.github/actions/check-apk

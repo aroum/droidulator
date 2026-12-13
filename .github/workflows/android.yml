@@ -35,7 +35,7 @@ jobs:
         with:
           java-version: '17'
           distribution: zulu
-          ndk-version: '27.0.12077973'
+          ndk-version: '30.0.16248370'
       - name: Prepare version metadata
         run: |
           set -euo pipefail

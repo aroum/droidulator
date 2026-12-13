@@ -4,10 +4,12 @@ plugins {
 }
 
 val testAbi = providers.gradleProperty("testAbi").orNull
+val benchmarkR8 = providers.gradleProperty("benchmarkR8").map(String::toBooleanStrict).getOrElse(false)
 
 android {
     namespace = "com.cardputer.cardulator"
     compileSdk = 36
+    ndkVersion = "30.0.16248370"
     testBuildType = when {
         providers.gradleProperty("performanceBenchmarks").orNull == "true" -> "benchmark"
         testAbi != null -> "ci"
@@ -59,6 +61,7 @@ android {
         if (providers.gradleProperty("performanceBenchmarks").orNull == "true") {
             create("benchmark") {
                 initWith(getByName("release"))
+                isMinifyEnabled = benchmarkR8
                 isDebuggable = false
                 signingConfig = signingConfigs.getByName("debug")
                 applicationIdSuffix = ".benchmark"

@@ -7,11 +7,18 @@ on:
         description: Iterations per scenario (1–10)
         type: number
         default: 3
+      compare_r8:
+        description: Compare baseline and R8 on the same emulator
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       iterations:
         type: number
         default: 3
+      compare_r8:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,7 +31,7 @@ jobs:
   benchmark:
     name: Startup, history, editing and plots
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: ${{ inputs.compare_r8 && 75 || 45 }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,7 +40,7 @@ jobs:
         with:
           java-version: '17'
           distribution: zulu
-          ndk-version: '27.0.12077973'
+          ndk-version: '30.0.16248370'
       - name: Verify report processing
         run: python3 tests/test_performance_summary.py
       - name: Enable KVM
@@ -45,6 +52,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           PERFORMANCE_ITERATIONS: ${{ inputs.iterations }}
+          COMPARE_R8: ${{ inputs.compare_r8 }}
         with:
           api-level: 36
           target: google_apis
@@ -52,10 +60,34 @@ jobs:
           profile: pixel_2
           ram-size: 3072M
           disable-animations: true
-          script: bash tools/run_android_performance.sh
+          script: |
+            if [[ "$COMPARE_R8" != true ]]; then
+              bash tools/run_android_performance.sh
+            else
+              set -euo pipefail
+              for mode in baseline r8; do
+                optimize=false
+                if [[ "$mode" == r8 ]]; then optimize=true; fi
+                report_dir="performance-artifacts/$mode"
+                PERFORMANCE_R8="$optimize" PERFORMANCE_ARTIFACT_DIR="$report_dir" bash tools/run_android_performance.sh
+                mv macrobenchmark/build/outputs/connected_android_test_additional_output "$report_dir/benchmark-output"
+                mv macrobenchmark/build/outputs/androidTest-results "$report_dir/androidTest-results"
+              done
+            fi
       - name: Publish readable measurements
         if: always()
-        run: python3 tools/summarize_performance.py macrobenchmark/build/outputs performance-artifacts
+        env:
+          COMPARE_R8: ${{ inputs.compare_r8 }}
+        run: |
+          set -euo pipefail
+          if [[ "$COMPARE_R8" == true ]]; then
+            for mode in baseline r8; do
+              echo "## $mode" >> "$GITHUB_STEP_SUMMARY"
+              python3 tools/summarize_performance.py "performance-artifacts/$mode/benchmark-output" "performance-artifacts/$mode"
+            done
+          else
+            python3 tools/summarize_performance.py macrobenchmark/build/outputs performance-artifacts
+          fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
