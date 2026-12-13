@@ -1,5 +1,6 @@
 package com.cardputer.cardulator
 
+import io.github.aroum.android.common.FileDigests
 import io.github.aroum.android.common.BackupStreams
 import android.content.Context
 import android.graphics.Typeface
@@ -99,7 +100,7 @@ internal class CalculatorFontSettings(private val context: Context) {
         for (entry in state.entries) {
             val font = File(fontsDirectory, "${entry.id}.sfnt")
             FontFileFormat.validate(font)
-            require(FontLibrary.digest(font) == entry.id)
+            require(FileDigests.sha256(font) == entry.id)
             decode(font)
         }
         val installed = library.state().entries

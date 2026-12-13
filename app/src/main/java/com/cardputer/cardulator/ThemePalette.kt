@@ -3,6 +3,7 @@ package com.cardputer.cardulator
 import android.graphics.Color
 import androidx.core.graphics.ColorUtils
 import io.github.aroum.android.common.ThemeColors
+import io.github.aroum.android.common.ThemeJson
 import io.github.aroum.android.common.ThemeJson.Variant
 import org.json.JSONObject
 
@@ -27,8 +28,8 @@ object ThemePalette {
 
     internal fun applyCustomTheme(entry: ThemeLibrary.Entry?) {
         val root = entry?.let { JSONObject(it.json) }
-        customDark = root?.let { ThemeLibrary.readColors(it, Variant.DARK) }?.let { Palette(it, dark = true) }
-        customLight = root?.let { ThemeLibrary.readColors(it, Variant.LIGHT) }?.let { Palette(it, dark = false) }
+        customDark = root?.let { ThemeJson.readAnsiIfPresent(it, Variant.DARK) }?.let { Palette(it, dark = true) }
+        customLight = root?.let { ThemeJson.readAnsiIfPresent(it, Variant.LIGHT) }?.let { Palette(it, dark = false) }
     }
 
     val bg get() = active.background

@@ -1,5 +1,6 @@
 package com.cardputer.cardulator
 
+import io.github.aroum.android.common.FileDigests
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
@@ -479,7 +480,7 @@ class AndroidRegressionTest {
     @Test fun fullBackupRestoresFontCollectionFunctionsAndHistory() {
         val systemFonts = File("/system/fonts").listFiles().orEmpty()
             .filter { it.isFile && it.extension in listOf("ttf", "otf") && it.length() in 12..FontFileFormat.MAX_BYTES.toLong() }
-            .sortedBy(File::length).distinctBy { FontLibrary.digest(it) }.take(2)
+            .sortedBy(File::length).distinctBy { FileDigests.sha256(it) }.take(2)
         assertEquals("Two platform font fixtures are required", 2, systemFonts.size)
         activity { session(it).importFonts(context, systemFonts.map(android.net.Uri::fromFile)) }
         await("two imported fonts") {

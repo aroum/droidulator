@@ -1,5 +1,6 @@
 package com.cardputer.cardulator
 
+import io.github.aroum.android.common.FileDigests
 import android.content.Context
 import android.net.Uri
 import org.json.JSONObject
@@ -65,7 +66,7 @@ internal class CalculatorBackup(private val context: Context, private val fonts:
             for (entry in library.entries) {
                 val file = fonts.library.file(entry.id)
                 FontFileFormat.validate(file)
-                require(FontLibrary.digest(file) == entry.id)
+                require(FileDigests.sha256(file) == entry.id)
                 files["fonts/${entry.id}.sfnt"] = file
             }
             val archive = File(stage, "backup.zip")

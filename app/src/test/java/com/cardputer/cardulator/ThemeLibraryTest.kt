@@ -1,9 +1,10 @@
 package com.cardputer.cardulator
 
+import io.github.aroum.android.common.ThemeJson
 import io.github.aroum.android.common.ThemeJson.Variant
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class ThemeLibraryTest {
@@ -21,9 +22,9 @@ class ThemeLibraryTest {
         val parsed = ThemeLibrary.decode(library.toString())
         val theme = JSONObject(requireNotNull(parsed.active).json)
         assertEquals("Existing dark theme", parsed.active?.name)
-        assertEquals(0x282828, requireNotNull(ThemeLibrary.readColors(theme, Variant.DARK))[0])
-        assertEquals(0xebdbb2, requireNotNull(ThemeLibrary.readColors(theme, Variant.DARK))[15])
-        assertNull(ThemeLibrary.readColors(theme, Variant.LIGHT))
+        assertEquals(0x282828, ThemeJson.readAnsi(theme, Variant.DARK)[0])
+        assertEquals(0xebdbb2, ThemeJson.readAnsi(theme, Variant.DARK)[15])
+        assertFalse(theme.has(Variant.LIGHT.key()))
         assertEquals(parsed, ThemeLibrary.decode(ThemeLibrary.encode(parsed)))
     }
 }

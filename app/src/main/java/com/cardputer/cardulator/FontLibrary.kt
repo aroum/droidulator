@@ -41,7 +41,7 @@ internal class FontLibrary(private val directory: File, private val validateFont
         var active = old.active
         for ((source, name) in sources) {
             checkFont(source)
-            val id = digest(source)
+            val id = FileDigests.sha256(source)
             if (entries.none { it.id == id }) entries += Entry(id, cleanName(FontFileFormat.displayName(source) ?: name))
             files[id] = source
             active = id
@@ -57,7 +57,7 @@ internal class FontLibrary(private val directory: File, private val validateFont
         for (entry in imported.entries) {
             val source = File(fontsDirectory, "${entry.id}.sfnt")
             checkFont(source)
-            require(digest(source) == entry.id) { "Font checksum mismatch" }
+            require(FileDigests.sha256(source) == entry.id) { "Font checksum mismatch" }
             entries.putIfAbsent(entry.id, entry)
             files[entry.id] = source
         }
@@ -87,7 +87,7 @@ internal class FontLibrary(private val directory: File, private val validateFont
             for ((id, source) in sources) {
                 val target = file(id)
                 if (target.exists()) {
-                    require(digest(target) == id) { "Damaged installed font" }
+                    require(FileDigests.sha256(target) == id) { "Damaged installed font" }
                     continue
                 }
                 val temporary = File.createTempFile("install-", ".tmp", directory)
@@ -114,8 +114,6 @@ internal class FontLibrary(private val directory: File, private val validateFont
         const val MAX_FONTS = 32
         const val MAX_TOTAL_BYTES = 256L * 1024 * 1024
         private val ID = Regex("[a-f0-9]{64}")
-
-        fun digest(file: File): String = FileDigests.sha256(file)
 
         private fun cleanName(name: String) = name.replace('\n', ' ').replace('\r', ' ').trim().take(120)
             .ifEmpty { "Custom font" }

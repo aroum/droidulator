@@ -35,11 +35,6 @@ internal object ThemeLibrary {
         return Entry(canonical.getString("name"), canonical.toString())
     }
 
-    fun readColors(root: JSONObject, variant: ThemeJson.Variant): IntArray? {
-        if (!root.has(variant.key())) return null
-        return ThemeJson.readAnsi(root, variant)
-    }
-
     fun encode(state: State): String = JSONObject().put("selected", state.selected)
         .put("themes", JSONArray(state.entries.map { JSONObject(it.json) })).toString()
 

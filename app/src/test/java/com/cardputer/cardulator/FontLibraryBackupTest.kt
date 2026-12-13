@@ -1,5 +1,6 @@
 package com.cardputer.cardulator
 
+import io.github.aroum.android.common.FileDigests
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -32,7 +33,7 @@ class FontLibraryBackupTest {
         val second = font(root, "second.ttf", 2)
         val state = library.add(listOf(first to "First", second to "Second"))
         assertEquals(2, state.entries.size)
-        assertEquals(FontLibrary.digest(second), state.active)
+        assertEquals(FileDigests.sha256(second), state.active)
         val duplicate = library.add(listOf(first to "Duplicate name"))
         assertEquals(2, duplicate.entries.size)
         assertEquals("First", duplicate.entries.first().name)
@@ -74,7 +75,7 @@ class FontLibraryBackupTest {
         val library = library(root)
         val original = library.add(listOf(font(root, "first.ttf", 1) to "First"))
         val staged = File(root, "staged").apply { mkdir() }
-        val expected = FontLibrary.digest(font(root, "second.ttf", 2))
+        val expected = FileDigests.sha256(font(root, "second.ttf", 2))
         font(staged, "$expected.sfnt", 999)
         val manifest = File(staged, FontLibrary.INDEX)
         FontLibrary.writeManifest(manifest, FontLibrary.State(expected, listOf(FontLibrary.Entry(expected, "Second"))))
@@ -97,7 +98,7 @@ class FontLibraryBackupTest {
 
     @Test fun missingFontFileInArchiveIsRejected() = fixture { root ->
         val source = font(root, "font.ttf", 1)
-        val id = FontLibrary.digest(source)
+        val id = FileDigests.sha256(source)
         val manifest = File(root, "manifest.properties")
         FontLibrary.writeManifest(manifest, FontLibrary.State(id, listOf(FontLibrary.Entry(id, "Font"))))
         val json = File(root, "data.json").apply { writeText("{}") }
