@@ -1,4 +1,4 @@
-name: Performance measurements
+name: Profile
 
 on:
   workflow_dispatch:
@@ -26,14 +26,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - uses: actions/setup-java@v4
+      - uses: ./shared/android-common/.github/actions/android-setup
         with:
+          java-version: '17'
           distribution: zulu
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v3
+          ndk-version: '27.0.12077973'
       - name: Verify report processing
         run: python3 tests/test_performance_summary.py
       - name: Enable KVM
@@ -56,7 +56,7 @@ jobs:
       - name: Publish readable measurements
         if: always()
         run: python3 tools/summarize_performance.py macrobenchmark/build/outputs performance-artifacts
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: performance-api36-${{ github.sha }}

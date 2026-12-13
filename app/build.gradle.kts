@@ -15,6 +15,9 @@ android {
     }
 
     defaultConfig {
+        ndk {
+            abiFilters += testAbi ?: "arm64-v8a"
+        }
         applicationId = "com.cardputer.cardulator"
         minSdk = 24
         targetSdk = 36
@@ -28,15 +31,6 @@ android {
                 cppFlags += "-std=c++20"
                 arguments += "-DANDROID_STL=c++_shared"
             }
-        }
-    }
-
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include(*(testAbi?.let { arrayOf(it) } ?: arrayOf("arm64-v8a")))
-            isUniversalApk = false
         }
     }
 

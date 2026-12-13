@@ -1,11 +1,11 @@
 # Performance measurements
 
-Run **Performance measurements** manually in GitHub Actions. While working on a
+Run **Profile** manually in GitHub Actions. While working on a
 branch whose workflow has not reached the default branch, use the existing entry
 point:
 
 ```sh
-gh workflow run android.yml --ref audit-problems -f performance_only=true
+gh workflow run performance.yml --ref integrate-android-common
 ```
 
 This runs only performance checks; it does not publish APKs or run the regression

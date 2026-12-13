@@ -1,0 +1,97 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - '[0-9][0-9].[0-9][0-9].[0-9][0-9]*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    uses: ./.github/workflows/regression.yml
+
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./shared/android-common/.github/actions/android-setup
+        with:
+          java-version: '17'
+          distribution: zulu
+          ndk-version: '27.0.12077973'
+      - name: Load release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v?[0-9][0-9A-Za-z._-]*$ ]]
+          test -s "docs/releases/$GITHUB_REF_NAME.md"
+          : "${KEYSTORE_BASE64:?Missing release signing keystore}"
+          : "${KEYSTORE_PASSWORD:?Missing release signing password}"
+          : "${KEY_ALIAS:?Missing release signing alias}"
+          : "${KEY_PASSWORD:?Missing release signing key password}"
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          keytool -exportcert -keystore "$RUNNER_TEMP/release.jks"             -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" -file "$RUNNER_TEMP/release-cert.der"
+      - name: Build signed APK
+        env:
+          VERSION_NAME: ${{ github.ref_name }}
+          RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          # Keep version codes above the previous workflow's run numbers.
+          export VERSION_CODE=$(( $(date -u +%s) - 1577836800 ))
+          ./gradlew :app:testReleaseUnitTest :app:assembleRelease --stacktrace
+      - id: apk
+        uses: ./shared/android-common/.github/actions/check-apk
+        with:
+          pattern: app/build/outputs/apk/release/*.apk
+          native: arm64-v8a
+      - name: Prepare verified APK and checksum
+        env:
+          APK: ${{ steps.apk.outputs.apk }}
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --print-certs "$APK" > "$RUNNER_TEMP/apk-signature.txt"
+          expected=$(sha256sum "$RUNNER_TEMP/release-cert.der" | cut -d ' ' -f 1)
+          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-signature.txt")
+          test "$actual" = "$expected"
+          mkdir -p dist
+          asset="droidulator-$GITHUB_REF_NAME-arm64-v8a.apk"
+          cp "$APK" "dist/$asset"
+          (cd dist && sha256sum "$asset" > "$asset.sha256")
+      - uses: actions/upload-artifact@v7
+        with:
+          name: droidulator-${{ github.ref_name }}
+          path: dist/
+          if-no-files-found: error
+      - name: Publish tagged release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ${{ github.ref_name }}
+          files: |
+            dist/*.apk
+            dist/*.sha256
+          fail_on_unmatched_files: true
+          body_path: docs/releases/${{ github.ref_name }}.md
+          draft: true

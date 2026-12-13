@@ -3,12 +3,10 @@
 Run **Full regression checks** in GitHub Actions, or dispatch it with:
 
 ```sh
-gh workflow run android.yml --ref audit-problems -f regression_only=true
+gh workflow run regression.yml --ref integrate-android-common
 ```
 
-The existing build workflow delegates to `regression.yml` when `regression_only`
-is enabled. This also allows dispatching the new suite from a feature branch
-before its workflow has been merged into the default branch.
+Select **Tests** in GitHub Actions to run the same suite manually.
 
 The workflow runs native and checked-JNI tests, ASan/UBSan, conversion fuzzing,
 Kotlin unit tests, and Android instrumentation on API 24 and API 36. Reports,

@@ -1,15 +1,17 @@
-name: Full regression checks
+name: Tests
 
 on:
   workflow_call:
   workflow_dispatch:
   pull_request:
+  push:
+    branches: [main, master]
 
 permissions:
   contents: read
 
 concurrency:
-  group: regression-${{ github.ref }}
+  group: tests-${{ github.ref }}-${{ github.workflow }}
   cancel-in-progress: true
 
 jobs:
@@ -18,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: zulu
           java-version: 17
@@ -51,7 +53,7 @@ jobs:
           cmake --build /tmp/regression-fuzz --target units_fuzz --parallel 2
           cp -R tests/native/corpus /tmp/regression-corpus
           /tmp/regression-fuzz/units_fuzz /tmp/regression-corpus -runs=1000 -max_len=128 -seed=1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: regression-native-reports
@@ -70,14 +72,14 @@ jobs:
       matrix:
         api: [24, 36]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - uses: actions/setup-java@v4
+      - uses: ./shared/android-common/.github/actions/android-setup
         with:
+          java-version: '17'
           distribution: zulu
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v3
+          ndk-version: '27.0.12077973'
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -94,6 +96,31 @@ jobs:
           ram-size: 2048M
           disable-animations: true
           script: bash tools/run_android_regression.sh
+      - name: Verify Kotlin unit test reports
+        run: |
+          python3 - <<'PYTEST'
+          from pathlib import Path
+          import os
+          import xml.etree.ElementTree as ET
+          reports = list(Path("app/build/test-results").glob("test*UnitTest/TEST-*.xml"))
+          assert reports, "No Kotlin unit test reports were produced"
+          suites = [ET.parse(report).getroot() for report in reports]
+          required = {"UnitsReferenceTest", "ConversionCompletionTest", "AutocompleteControllerTest",
+                      "ScriptLibraryControllerTest", "CompletionDeliveryTest"}
+          present = {suite.attrib["name"].rsplit(".", 1)[-1] for suite in suites}
+          assert required <= present, f"Required suites missing: {sorted(required - present)}"
+          tests = sum(int(suite.attrib.get("tests", 0)) for suite in suites)
+          failed = sum(int(suite.attrib.get("failures", 0)) + int(suite.attrib.get("errors", 0)) for suite in suites)
+          skipped = sum(int(suite.attrib.get("skipped", 0)) for suite in suites)
+          assert tests > 0 and failed == 0 and skipped == 0, f"Tests: {tests}, failures: {failed}, skipped: {skipped}"
+          message = f"Kotlin unit tests: {tests} passed across {len(suites)} suites."
+          print(message)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(message + "\n")
+          PYTEST
+
+      - name: Lint Android code
+        run: ./gradlew :app:lintDebug -PtestAbi=x86_64 --stacktrace
       - name: Verify release rejects missing credentials
         env:
           VERSION_CODE: 2
@@ -108,7 +135,7 @@ jobs:
             exit 1
           fi
           grep -F 'Release signing requires' test-artifacts/release-validation.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: regression-android-${{ matrix.api }}
