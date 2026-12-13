@@ -1,0 +1,38 @@
+name: Build Debug
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./shared/android-common/.github/actions/android-setup
+        with:
+          java-version: '17'
+          distribution: zulu
+          ndk-version: '27.0.12077973'
+      - run: ./gradlew :app:assembleDebug --stacktrace
+      - id: apk
+        uses: ./shared/android-common/.github/actions/check-apk
+        with:
+          pattern: app/build/outputs/apk/debug/*.apk
+          native: arm64-v8a
+      - name: Name the debug APK
+        env:
+          APK: ${{ steps.apk.outputs.apk }}
+        run: cp "$APK" "Droidulator-debug.apk"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Droidulator
+          path: Droidulator-debug.apk
+          if-no-files-found: error
+          retention-days: 7
