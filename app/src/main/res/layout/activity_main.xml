@@ -254,12 +254,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
+                android:baselineAligned="false"
                 android:layout_marginBottom="16dp">
 
                 <Button
                     android:id="@+id/btn_load_custom_theme"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
                     android:layout_weight="1"
                     android:text="@string/ui_text_032"
                     android:textColor="@color/gruvbox_bg"
@@ -272,7 +274,8 @@
                 <Button
                     android:id="@+id/btn_delete_custom_theme"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
                     android:layout_weight="1"
                     android:text="@string/delete_custom_theme"
                     android:textColor="@color/gruvbox_bg"
@@ -316,12 +319,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
+                android:baselineAligned="false"
                 android:layout_marginBottom="16dp">
 
                 <Button
                     android:id="@+id/btn_load_custom_font"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
                     android:layout_weight="1"
                     android:text="@string/load_custom_font"
                     android:fontFamily="monospace"
@@ -332,7 +337,8 @@
                 <Button
                     android:id="@+id/btn_delete_custom_font"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
                     android:layout_weight="1"
                     android:text="@string/delete_custom_font"
                     android:textColor="@color/gruvbox_bg"

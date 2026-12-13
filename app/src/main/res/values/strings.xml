@@ -121,13 +121,13 @@
     <string name="font_import_failed">Could not load this font. Choose a valid TTF or OTF file up to 16 MiB. The previous font has been kept.</string>
     <string name="theme_section">Theme</string>
     <string name="theme_mode">Theme mode</string>
-    <string name="delete_custom_theme">Delete Selected Theme</string>
+    <string name="delete_custom_theme">Delete Theme</string>
     <string name="delete_theme_title">Delete theme</string>
     <string name="delete_theme_confirm">Remove %1$s from the theme library? The built-in Gruvbox theme will be selected.</string>
     <string name="theme_choice">Theme palette</string>
     <string name="built_in_theme">Gruvbox (built-in)</string>
     <string name="font_choice">Font</string>
-    <string name="delete_custom_font">Delete Selected Font</string>
+    <string name="delete_custom_font">Delete Font</string>
     <string name="delete_font_title">Delete font</string>
     <string name="delete_font_confirm">Remove %1$s from the font library? The default font will be selected.</string>
     <string name="export_backup">Export Backup</string>
