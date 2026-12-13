@@ -89,9 +89,17 @@ class PerformanceBenchmark {
 
     private fun prepareRepl() {
         choose("spinner_tabs", "Settings")
-        val sendOnEnter = view("btn_settings_enter_action")
+        val sendOnEnterId = "btn_settings_enter_action"
+        view("scroll_settings")
+        if (!device.hasObject(By.res(PACKAGE, sendOnEnterId))) {
+            val settings = UiScrollable(UiSelector().resourceId("$PACKAGE:id/scroll_settings"))
+            check(settings.scrollIntoView(UiSelector().resourceId("$PACKAGE:id/$sendOnEnterId"))) {
+                "Missing Enter action setting"
+            }
+        }
+        val sendOnEnter = view(sendOnEnterId)
         if (sendOnEnter.isChecked) sendOnEnter.click()
-        await("toolbar send enabled") { !view("btn_settings_enter_action").isChecked }
+        await("toolbar send enabled") { !view(sendOnEnterId).isChecked }
         choose("spinner_tabs", "REPL")
         ready()
         view("btn_enter")
