@@ -1,3 +1,6 @@
 [submodule "app/src/main/cpp/tinyexpr-plusplus"]
 	path = app/src/main/cpp/tinyexpr-plusplus
 	url = https://github.com/Blake-Madden/tinyexpr-plusplus.git
+[submodule "shared/android-common"]
+	path = shared/android-common
+	url = https://github.com/aroum/android-common.git

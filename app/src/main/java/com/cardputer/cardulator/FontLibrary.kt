@@ -1,8 +1,8 @@
 package com.cardputer.cardulator
 
+import io.github.aroum.android.common.FileDigests
 import java.io.File
 import java.io.FileOutputStream
-import java.security.MessageDigest
 import java.util.Properties
 
 /** Content-addressed fonts with an atomically replaced, portable catalogue. */
@@ -115,14 +115,7 @@ internal class FontLibrary(private val directory: File, private val validateFont
         const val MAX_TOTAL_BYTES = 256L * 1024 * 1024
         private val ID = Regex("[a-f0-9]{64}")
 
-        fun digest(file: File): String {
-            val digest = MessageDigest.getInstance("SHA-256")
-            file.inputStream().use { input ->
-                val buffer = ByteArray(8192)
-                while (true) { val count = input.read(buffer); if (count < 0) break; digest.update(buffer, 0, count) }
-            }
-            return digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
-        }
+        fun digest(file: File): String = FileDigests.sha256(file)
 
         private fun cleanName(name: String) = name.replace('\n', ' ').replace('\r', ' ').trim().take(120)
             .ifEmpty { "Custom font" }

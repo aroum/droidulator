@@ -102,6 +102,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":android-common"))
     if (providers.gradleProperty("performanceBenchmarks").orNull == "true") {
         add("benchmarkImplementation", "androidx.profileinstaller:profileinstaller:1.4.1")
     }

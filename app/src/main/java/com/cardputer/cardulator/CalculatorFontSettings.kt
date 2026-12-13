@@ -1,5 +1,6 @@
 package com.cardputer.cardulator
 
+import io.github.aroum.android.common.BackupStreams
 import android.content.Context
 import android.graphics.Typeface
 import android.net.Uri
@@ -64,17 +65,12 @@ internal class CalculatorFontSettings(private val context: Context) {
                 val input = context.contentResolver.openInputStream(uri) ?: throw FileNotFoundException()
                 input.use { source ->
                     candidate.outputStream().use { output ->
-                        val buffer = ByteArray(8192)
-                        var total = 0
-                        while (true) {
-                            val count = source.read(buffer)
-                            if (count < 0) break
-                            total += count
-                            stagedBytes += count
-                            require(stagedBytes <= FontLibrary.MAX_TOTAL_BYTES) { "Font collection exceeds 256 MiB" }
-                            require(total <= FontFileFormat.MAX_BYTES) { "Font exceeds 16 MiB" }
-                            output.write(buffer, 0, count)
-                        }
+                        val remaining = FontLibrary.MAX_TOTAL_BYTES - stagedBytes
+                        val limit = minOf(FontFileFormat.MAX_BYTES.toLong(), remaining)
+                        val message = if (remaining <= FontFileFormat.MAX_BYTES) {
+                            "Font collection exceeds 256 MiB"
+                        } else "Font exceeds 16 MiB"
+                        stagedBytes += BackupStreams.copyBounded(source, output, limit, message)
                     }
                 }
                 val name = runCatching {

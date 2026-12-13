@@ -18,3 +18,6 @@ include(":app")
 if (providers.gradleProperty("performanceBenchmarks").orNull == "true") {
     include(":macrobenchmark")
 }
+
+include(":android-common")
+project(":android-common").projectDir = file("shared/android-common")

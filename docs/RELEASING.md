@@ -1,5 +1,7 @@
 # Preparing a release
 
+Initialize Git submodules before building with `git submodule update --init --recursive`.
+
 1. Add reviewed English release notes without emoji at `docs/releases/<tag>.md`.
 2. Merge the release changes into `main`. Include `[skip nightly]` in the merge
    commit message when publication must wait for release-note review. This keeps

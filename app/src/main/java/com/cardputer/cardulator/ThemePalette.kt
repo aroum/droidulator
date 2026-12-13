@@ -2,6 +2,8 @@ package com.cardputer.cardulator
 
 import android.graphics.Color
 import androidx.core.graphics.ColorUtils
+import io.github.aroum.android.common.ThemeColors
+import io.github.aroum.android.common.ThemeJson.Variant
 import org.json.JSONObject
 
 /** Resolves Droidulator's UI colors from a light or dark ANSI palette. */
@@ -25,8 +27,8 @@ object ThemePalette {
 
     internal fun applyCustomTheme(entry: ThemeLibrary.Entry?) {
         val root = entry?.let { JSONObject(it.json) }
-        customDark = root?.let { ThemeLibrary.readColors(it, "dark") }?.let { Palette(it, dark = true) }
-        customLight = root?.let { ThemeLibrary.readColors(it, "light") }?.let { Palette(it, dark = false) }
+        customDark = root?.let { ThemeLibrary.readColors(it, Variant.DARK) }?.let { Palette(it, dark = true) }
+        customLight = root?.let { ThemeLibrary.readColors(it, Variant.LIGHT) }?.let { Palette(it, dark = false) }
     }
 
     val bg get() = active.background
@@ -46,9 +48,9 @@ object ThemePalette {
 
     fun textOn(fill: Int): Int {
         val palette = active
-        val backgroundContrast = ColorUtils.calculateContrast(palette.background, fill)
-        val foregroundContrast = ColorUtils.calculateContrast(palette.foreground, fill)
-        return if (backgroundContrast >= foregroundContrast) palette.background else palette.foreground
+        return ThemeColors.mostContrasting(
+            { ColorUtils.calculateContrast(it, fill) }, palette.background, palette.foreground,
+        )
     }
 
     private class Palette(rgb: IntArray, dark: Boolean) {

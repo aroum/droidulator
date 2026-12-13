@@ -1,11 +1,9 @@
 package com.cardputer.cardulator
 
+import io.github.aroum.android.common.BackupArchive
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
-import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
-import java.util.zip.ZipOutputStream
 
 /** A bounded, versioned archive; never extracts arbitrary archive paths. */
 internal object PortableBackup {
@@ -23,52 +21,31 @@ internal object PortableBackup {
         else -> throw IllegalArgumentException("Unsupported archive entry")
     }
 
+    private val payloadLimit = FontLibrary.MAX_TOTAL_BYTES + STATE_LIMIT + SETTINGS_LIMIT + 65536
+    private val limits = BackupArchive.Limits(FontLibrary.MAX_FONTS + 4, payloadLimit + 128) { name ->
+        limit(name).toLong()
+    }
+
     fun write(output: OutputStream, files: Map<String, File>) {
         require(files.keys.containsAll(listOf("state.json", "settings.json", "fonts/${FontLibrary.INDEX}")))
         require(files.size <= FontLibrary.MAX_FONTS + 3 && "manifest.txt" !in files)
-        ZipOutputStream(output).use { zip ->
-            zip.putNextEntry(ZipEntry("manifest.txt")); zip.write(MANIFEST.toByteArray()); zip.closeEntry()
+        BackupArchive.write(output, limits) { writer ->
+            writer.write("manifest.txt", MANIFEST.byteInputStream())
             var total = 0L
             for ((name, file) in files) {
-                require(file.length() in 1..limit(name).toLong())
-                total += file.length()
-                require(total <= FontLibrary.MAX_TOTAL_BYTES + STATE_LIMIT + SETTINGS_LIMIT + 65536)
-                zip.putNextEntry(ZipEntry(name))
-                file.inputStream().use { it.copyTo(zip) }
-                zip.closeEntry()
+                val size = file.length()
+                require(size in 1..limit(name).toLong())
+                total += size
+                require(total <= payloadLimit)
+                file.inputStream().use { writer.write(name, it) }
             }
         }
     }
 
     fun read(input: InputStream, destination: File): Map<String, File> {
         require(destination.isDirectory || destination.mkdirs())
-        val files = linkedMapOf<String, File>()
-        var total = 0L
         try {
-            ZipInputStream(input).use { zip ->
-                while (true) {
-                    val entry = zip.nextEntry ?: break
-                    val maximum = limit(entry.name)
-                    require(!entry.isDirectory && entry.name !in files && files.size < FontLibrary.MAX_FONTS + 4)
-                    // Names are allowlisted above; no caller-controlled path components survive.
-                    val file = File(destination, entry.name)
-                    check(file.parentFile!!.isDirectory || file.parentFile!!.mkdirs())
-                    var size = 0
-                    file.outputStream().use { output ->
-                        val buffer = ByteArray(8192)
-                        while (true) {
-                            val count = zip.read(buffer)
-                            if (count < 0) break
-                            size += count; total += count
-                            require(size <= maximum && total <= FontLibrary.MAX_TOTAL_BYTES + STATE_LIMIT + SETTINGS_LIMIT + 65536 + 128)
-                            output.write(buffer, 0, count)
-                        }
-                    }
-                    require(size > 0)
-                    files[entry.name] = file
-                    zip.closeEntry()
-                }
-            }
+            val files = BackupArchive.stageFiles(input, limits, destination, false)
             require(files.keys.containsAll(listOf("manifest.txt", "state.json", "settings.json", "fonts/${FontLibrary.INDEX}")))
             require(files.getValue("manifest.txt").readText() == MANIFEST) { "Unsupported backup version" }
             val catalogue = FontLibrary.readManifest(files.getValue("fonts/${FontLibrary.INDEX}"))

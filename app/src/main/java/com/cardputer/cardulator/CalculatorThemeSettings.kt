@@ -1,11 +1,10 @@
 package com.cardputer.cardulator
 
+import io.github.aroum.android.common.FileImports
 import android.content.Context
 import android.content.res.Configuration
 import android.net.Uri
 import android.provider.OpenableColumns
-import java.io.ByteArrayOutputStream
-import java.io.FileNotFoundException
 
 internal class CalculatorThemeSettings(private val context: Context) {
     private val preferences = context.getSharedPreferences("droidulator_prefs", Context.MODE_PRIVATE)
@@ -49,18 +48,11 @@ internal class CalculatorThemeSettings(private val context: Context) {
                     if (it.moveToFirst()) it.getString(0) else null
                 }
             }.getOrNull()?.removeSuffix(".json").orEmpty()
-            val stream = context.contentResolver.openInputStream(uri) ?: throw FileNotFoundException()
-            val json = stream.use { input ->
-                val buffer = ByteArray(8192)
-                val output = ByteArrayOutputStream()
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    require(output.size() + count <= ThemeLibrary.MAX_FILE_BYTES) { "Theme file exceeds 32 KiB" }
-                    output.write(buffer, 0, count)
-                }
-                output.toString("UTF-8")
-            }
+            val json = FileImports.read(
+                { context.contentResolver.openInputStream(uri) },
+                ThemeLibrary.MAX_FILE_BYTES,
+                "Theme file exceeds 32 KiB",
+            ).toString(Charsets.UTF_8)
             ThemeLibrary.parse(json, name)
         }
         save(library.add(entries))
