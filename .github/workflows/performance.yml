@@ -60,20 +60,7 @@ jobs:
           profile: pixel_2
           ram-size: 3072M
           disable-animations: true
-          script: |
-            if [[ "$COMPARE_R8" != true ]]; then
-              bash tools/run_android_performance.sh
-            else
-              set -euo pipefail
-              for mode in baseline r8; do
-                optimize=false
-                if [[ "$mode" == r8 ]]; then optimize=true; fi
-                report_dir="performance-artifacts/$mode"
-                PERFORMANCE_R8="$optimize" PERFORMANCE_ARTIFACT_DIR="$report_dir" bash tools/run_android_performance.sh
-                mv macrobenchmark/build/outputs/connected_android_test_additional_output "$report_dir/benchmark-output"
-                mv macrobenchmark/build/outputs/androidTest-results "$report_dir/androidTest-results"
-              done
-            fi
+          script: bash tools/run_android_performance.sh
       - name: Publish readable measurements
         if: always()
         env:

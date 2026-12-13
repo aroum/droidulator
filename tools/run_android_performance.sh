@@ -7,6 +7,18 @@ if [[ ! "$PERFORMANCE_ITERATIONS" =~ ^([1-9]|10)$ ]]; then
   exit 1
 fi
 
+if [[ "${COMPARE_R8:-false}" == true ]]; then
+  for mode in baseline r8; do
+    optimize=false
+    if [[ "$mode" == r8 ]]; then optimize=true; fi
+    report_dir="performance-artifacts/$mode"
+    COMPARE_R8=false PERFORMANCE_R8="$optimize" PERFORMANCE_ARTIFACT_DIR="$report_dir" bash "$0"
+    mv macrobenchmark/build/outputs/connected_android_test_additional_output "$report_dir/benchmark-output"
+    mv macrobenchmark/build/outputs/androidTest-results "$report_dir/androidTest-results"
+  done
+  exit 0
+fi
+
 artifacts="${PERFORMANCE_ARTIFACT_DIR:-performance-artifacts}"
 r8="${PERFORMANCE_R8:-false}"
 mkdir -p "$artifacts"
@@ -25,6 +37,7 @@ collect() {
 }
 trap collect EXIT
 
+if [[ "$r8" == false ]]; then
 # Check incremental/full color equivalence on the same isolated benchmark package
 # before measuring it. The class filter belongs only to this invocation.
 ./gradlew :app:testBenchmarkUnitTest :app:connectedBenchmarkAndroidTest \
@@ -42,6 +55,7 @@ cases = [case for report in Path('app/build/outputs/androidTest-results/connecte
 assert len(cases) == 1, f'Expected one highlighting regression result, found {len(cases)}'
 assert not any(cases[0].find(tag) is not None for tag in ('failure', 'error', 'skipped'))
 PY
+fi
 
 # Suppress only the expected emulator warning. Debuggable/not-profileable errors remain fatal.
 ./gradlew :macrobenchmark:connectedBenchmarkAndroidTest \
